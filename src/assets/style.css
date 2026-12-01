@@ -224,3 +224,14 @@ nav.pager .roman { color: var(--ink-soft); font-variant: small-caps; }
 button[aria-pressed="true"] { background: var(--rubric); }
 svg.chart .line.ref.hit { stroke: var(--rubric); stroke-width: 1.25; }
 svg.chart .disc { fill: var(--paper-2); stroke: var(--ink); stroke-width: 1.25; }
+
+/* The new crescent: the western sky and the map of Yallop's bands. */
+svg.chart .moondark { fill: var(--paper-2); stroke: var(--ink-soft); stroke-width: 0.75; }
+svg.chart .moonlit { fill: var(--ink); }
+svg.chart .band { fill: var(--ink); stroke: none; shape-rendering: crispEdges; }
+svg.chart .band.A { opacity: 0.8; }
+svg.chart .band.B { opacity: 0.5; }
+svg.chart .band.C { opacity: 0.28; }
+svg.chart .band.D { opacity: 0.14; }
+svg.chart .band.E, svg.chart .band.F, svg.chart .band.none { opacity: 0; }
+svg.chart text.city { font-size: 11px; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }

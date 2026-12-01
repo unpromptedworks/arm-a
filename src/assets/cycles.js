@@ -918,3 +918,119 @@ export function phasesWithDistance(from, to, full = true) {
   }
   return out;
 }
+
+// ---------- The new crescent ----------
+// B. D. Yallop, "A Method for Predicting the First Sighting of the New
+// Crescent Moon", NAO Technical Note 69 (1997, rev. 1998). At the "best
+// time", four ninths of the way from sunset to moonset (eq. 4.1), take
+// the arc of light ARCL (the Sun–Moon angle at the Earth's centre), the
+// arc of vision ARCV (the Moon's geocentric altitude above the Sun's,
+// ignoring the air) and the topocentric width of the crescent W′ in
+// minutes of arc (eqs. 3.8–3.10). Then q = (ARCV − f(W′)) / 10 (eq. 6.1).
+
+// Mean sidereal time at Greenwich, degrees (Meeus eq. 12.4; UT).
+export function siderealTime(date) {
+  const jd = toJD(date), t = (jd - 2451545) / 36525;
+  return ((280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * t * t - t * t * t / 38710000) % 360 + 360) % 360;
+}
+
+// Right ascension and declination, degrees, from ecliptic longitude and
+// latitude, with the mean obliquity (Meeus eqs. 13.3, 13.4, 22.2).
+function equatorial(lon, lat, date) {
+  const eps = (23.4392911 - 0.0130042 * (toJD(date) - 2451545) / 36525) * RAD;
+  const l = lon * RAD, b = lat * RAD;
+  const ra = Math.atan2(Math.sin(l) * Math.cos(eps) - Math.tan(b) * Math.sin(eps), Math.cos(l)) / RAD;
+  const dec = Math.asin(Math.sin(b) * Math.cos(eps) + Math.cos(b) * Math.sin(eps) * Math.sin(l)) / RAD;
+  return { ra: (ra + 360) % 360, dec };
+}
+
+// Geocentric altitude and azimuth (from north, through east), degrees,
+// for an observer at latitude `lat` and longitude `lon` (east positive).
+function horizontal({ ra, dec }, date, lat, lon) {
+  const H = (siderealTime(date) + lon - ra) * RAD, d = dec * RAD, p = lat * RAD;
+  const alt = Math.asin(Math.sin(p) * Math.sin(d) + Math.cos(p) * Math.cos(d) * Math.cos(H)) / RAD;
+  const az = Math.atan2(-Math.cos(d) * Math.sin(H), Math.sin(d) * Math.cos(p) - Math.cos(d) * Math.sin(p) * Math.cos(H)) / RAD;
+  return { alt, az: (az + 360) % 360 };
+}
+
+// The Sun and Moon in the sky of a place at a moment: geocentric
+// altitudes and azimuths, the Moon's horizontal parallax, and ARCL.
+export function skyAt(date, lat, lon) {
+  const s = sunPosition(date), m = moonPosition(date), km = moonDistance(date);
+  const sunEq = equatorial(s.lon, 0, date), moonEq = equatorial(m.lon, m.lat, date);
+  const sun = horizontal(sunEq, date, lat, lon), moon = horizontal(moonEq, date, lat, lon);
+  const parallax = Math.asin(6378.14 / km) / RAD; // degrees
+  const d1 = sunEq.dec * RAD, d2 = moonEq.dec * RAD;
+  const arcl = Math.acos(Math.sin(d1) * Math.sin(d2) + Math.cos(d1) * Math.cos(d2) * Math.cos((sunEq.ra - moonEq.ra) * RAD)) / RAD;
+  return { sun, moon, parallax, arcl, km };
+}
+
+// The first moment after `from`, within `hours`, that `f` (a function of
+// the time in ms) falls through zero; stepped every ten minutes and then
+// bisected to under a second. Null if it does not.
+function setting(f, from, hours) {
+  const step = 600000;
+  let a = from, fa = f(a);
+  for (let t = from + step; t <= from + hours * 3600000; t += step) {
+    const ft = f(t);
+    if (fa > 0 && ft <= 0) {
+      let lo = a, hi = t;
+      for (let i = 0; i < 12; i++) {
+        const mid = (lo + hi) / 2;
+        if (f(mid) > 0) lo = mid; else hi = mid;
+      }
+      return new Date((lo + hi) / 2);
+    }
+    a = t; fa = ft;
+  }
+  return null;
+}
+
+export const SUNSET_ALTITUDE = -0.8333; // the Sun's upper limb on the horizon, with refraction
+// The Moon's centre at moonset: 0.7275 of its parallax, less 34′ of refraction (Meeus ch. 15).
+export const moonsetAltitude = (parallax) => 0.7275 * parallax - 34 / 60;
+
+export const YALLOP = [
+  { code: "A", min: 0.216, text: "Easily visible" },
+  { code: "B", min: -0.014, text: "Visible under perfect conditions" },
+  { code: "C", min: -0.160, text: "May need optical aid to find the crescent" },
+  { code: "D", min: -0.232, text: "Will need optical aid to find the crescent" },
+  { code: "E", min: -0.293, text: "Not visible with a telescope" },
+  { code: "F", min: -Infinity, text: "Not visible, below the Danjon limit" },
+];
+export const yallopPolynomial = (w) => 11.8371 - 6.3226 * w + 0.7319 * w * w - 0.1018 * w * w * w;
+export const yallopClass = (q) => YALLOP.find((c) => q > c.min);
+
+// The evening of a local calendar day (`date` is any moment on it, local
+// noon is best) at a place: sunset, moonset, the lag, the best time and
+// the crescent's figures there. `moonFirst` is true when the Moon sets
+// before the Sun, and then nothing else is given.
+export function crescentEvening(date, lat, lon) {
+  const noon = Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate(), 12) - (lon / 15) * 3600000;
+  const sunAlt = (t) => skyAt(new Date(t), lat, lon).sun.alt - SUNSET_ALTITUDE;
+  const moonAlt = (t) => { const s = skyAt(new Date(t), lat, lon); return s.moon.alt - moonsetAltitude(s.parallax); };
+  const sunset = setting(sunAlt, noon, 14);
+  if (!sunset) return null; // polar day or night
+  const moonset = setting(moonAlt, noon - 6 * 3600000, 30);
+  if (!moonset || moonset <= sunset) return { sunset, moonset, moonFirst: true };
+  const lag = (moonset - sunset) / 60000; // minutes
+  const best = new Date(sunset.getTime() + (4 / 9) * (moonset - sunset));
+  const s = skyAt(best, lat, lon);
+  const arcv = s.moon.alt - s.sun.alt;
+  let daz = s.sun.az - s.moon.az;
+  daz = ((daz + 540) % 360) - 180;
+  const sd = 0.27245 * s.parallax * 60; // minutes of arc
+  const sdTopo = sd * (1 + Math.sin(s.moon.alt * RAD) * Math.sin(s.parallax * RAD));
+  const w = sdTopo * (1 - Math.cos(s.arcl * RAD));
+  const q = (arcv - yallopPolynomial(w)) / 10;
+  return { sunset, moonset, lag, best, arcl: s.arcl, arcv, daz, w, q, sky: s, cls: yallopClass(q), moonFirst: false };
+}
+
+// One of Yallop's recorded evenings, given as he lists it: the new moon's
+// Julian Date less 2,400,000 and the Moon's age in hours at the best
+// time. The evening is the local day of that moment at the place.
+export function yallopCase(jd, age, lat, lon) {
+  const t = fromJD(2400000 + jd + age / 24).getTime() + (lon / 15) * 3600000;
+  const d = new Date(t);
+  return crescentEvening(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())), lat, lon);
+}
