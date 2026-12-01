@@ -1,0 +1,95 @@
+<!--meta {"title": "The New Crescent", "description": "Why the new moon cannot be seen and the first thin crescent can: the arc of light, the arc of vision, Yallop's q-test from 295 recorded sightings, and where and when the next crescent will be seen from your place. Worked out live in your browser.", "script": "crescent.js"} -->
+<p class="kicker">Chapter xiii</p>
+<h1>The New Crescent</h1>
+<p class="lede">The new moon is the one Moon nobody sees. It stands beside the Sun with its lit side turned away. A day or two later a hair of light shows low in the west after sunset, and in the Islamic calendar that sighting begins the month.</p>
+
+<div class="prose">
+<p class="dropcap">Whether the young crescent can be seen depends on three things: how far it stands from the Sun, how high it stands above the Sun in the twilight, and how thick the lit sliver is. Each can be worked out for any evening and any place. What cannot be worked out is the eye, and so every rule for first sighting is fitted to a record of what people have actually seen. The rule used here is B. D. Yallop’s, written in 1997 for Her Majesty’s Nautical Almanac Office and calibrated on 295 recorded first sightings and failures to see, from 1859 to 1996.<sup><a href="#s1">1</a></sup></p>
+<p>The page works it all from the Moon’s position in Meeus’s lunar theory and the Sun’s from the Astronomical Almanac’s short formula, the same as the <a href="standstill.html">standstill</a> and <a href="perigee.html">perigee</a> chapters, at the place you give.</p>
+</div>
+
+<div class="controls">
+  <label for="lat">Latitude</label>
+  <input type="number" id="lat" min="-65" max="65" step="0.01">
+  <label for="lon">Longitude</label>
+  <input type="number" id="lon" min="-180" max="180" step="0.01">
+</div>
+<div class="controls" id="places" aria-label="Places"></div>
+<p class="note">Latitude positive for north; longitude positive for east of Greenwich, negative for west. Kept only in your browser. Times are given in Universal Time.</p>
+
+<h2>The next new moon</h2>
+<div class="prose">
+<p id="next-text">Working out the evenings…</p>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Evening</th><th class="r">Sunset</th><th class="r">Moon’s age</th><th class="r">Lag</th><th class="r">ARCL</th><th class="r">ARCV</th><th class="r">W′</th><th class="r">q</th><th>Yallop</th></tr></thead>
+  <tbody id="evenings"></tbody>
+</table></div>
+<p class="note">Age is in hours from the true new moon to sunset. Lag is the minutes from sunset to moonset. The angles and width are taken at the best time, defined below; W′ is in minutes of arc.</p>
+<figure>
+  <div class="table-wrap"><svg class="chart wide" id="west" viewBox="0 0 720 320" role="img" aria-labelledby="west-cap"></svg></div>
+  <figcaption id="west-cap">Drawing the western sky…</figcaption>
+</figure>
+
+<h2>The arc of light and the arc of vision</h2>
+<div class="prose">
+<p>The arc of light, ARCL, is the angle between the Sun and the Moon as seen from the Earth’s centre. The lit part of the Moon faces the Sun, so the smaller this angle, the thinner the crescent. The width of the crescent at its middle, measured across the disc, is the Moon’s apparent half-width times (1 − cos ARCL).<sup><a href="#s1">1</a></sup> With the Moon’s half-width at its usual 15½′, that is about 0.15′ at eight degrees from the Sun and about a third of a minute at twelve. Below some separation the crescent cannot be seen at all, however dark the sky: the Danjon limit, about 7° of apparent separation, found by extrapolating observations made at larger ones. Yallop takes it as an arc of light of 8°, allowing a degree for the Moon’s parallax.<sup><a href="#s1">1</a></sup></p>
+<p>The arc of vision, ARCV, is the Moon’s altitude above the Sun’s, ignoring the bending of light by the air. It says how dark the sky behind the Moon has become and how far the Moon still is from the murk at the horizon. The two arcs differ by the third angle, DAZ, the difference in their compass bearings: cos ARCL = cos ARCV × cos DAZ. A Moon straight above the set Sun has all of its separation as height; a Moon off to one side has less height for the same separation, and sets sooner.</p>
+</div>
+
+<h2>The best time and the q-test</h2>
+<div class="prose">
+<p>Soon after sunset the sky is too bright; later the Moon is too low and dimmed by the air. Between the two there is a best moment to look. Yallop drew it from the visibility curves that F. Bruin published in 1977: through the lowest point of each, the Moon’s altitude and the Sun’s depression stand in the ratio 4 to 5. If the Moon sinks at about the rate the Sun does, that puts the best time four ninths of the way from sunset to moonset.<sup><a href="#s1">1</a></sup></p>
+<p>At the best time the test compares the arc of vision with the height a crescent of that width needs. The need comes from an older method of the Indian Astronomical Ephemeris, refitted by Yallop as a cubic in the crescent’s width in minutes of arc:<sup><a href="#s1">1</a></sup></p>
+<p class="num" style="text-align:center">q = ( ARCV − (11.8371 − 6.3226 W′ + 0.7319 W′² − 0.1018 W′³) ) ÷ 10</p>
+<p>A positive q means the Moon stands higher than it needs to. Yallop sorted his 295 records by q and cut them into six bands, each named for what observers had managed in that range:<sup><a href="#s1">1</a></sup></p>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Band</th><th>Range of q</th><th>Yallop’s description</th></tr></thead>
+  <tbody id="bands"></tbody>
+</table></div>
+<div class="prose">
+<p id="work-text">…</p>
+</div>
+<div class="table-wrap"><table class="working">
+  <tbody id="work"></tbody>
+</table></div>
+
+<h2>Where it will be seen</h2>
+<div class="prose">
+<p>On any evening the places where the crescent can be seen make a region shaped like the end of a parabola, opening to the west. The crescent grows older and the Moon farther from the Sun as the Earth turns, so the farther west a place, the older the Moon at its sunset. Yallop points out that the first place of all to see it is not the most easterly point of that region, but the one where the Moon stands straight above the set Sun.<sup><a href="#s1">1</a></sup></p>
+</div>
+<div class="controls" id="map-pick" aria-label="Evening"></div>
+<figure>
+  <div class="table-wrap"><svg class="chart wide" id="map" viewBox="0 0 720 300" role="img" aria-labelledby="map-cap"></svg></div>
+  <figcaption id="map-cap">Working out the map…</figcaption>
+</figure>
+
+<h2>A year of first sightings</h2>
+<div class="prose">
+<p>The <a href="islamic.html">Islamic year chapter</a> uses the tabular calendar, a fixed rule of 30- and 29-day months. A month that starts with the sighting begins at the sunset when the crescent is first seen, so its first day is the day after that evening.<sup><a href="#s2">2</a></sup> Here, for your place, are the next twelve new moons, the first evening when the q-test says the crescent is visible to the eye (band A or B), and the first day of the tabular month beside it. A real announcement also depends on cloud, on who is looking, and on the rules of the authority that makes it, which are not all the same.</p>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>New moon (UT)</th><th>First evening seen, by eye</th><th class="r">q</th><th>First day by it</th><th>First day by the table</th><th class="r">Difference</th></tr></thead>
+  <tbody id="year"></tbody>
+</table></div>
+<p class="note" id="year-note"></p>
+
+<h2>The rule against its records</h2>
+<div class="prose">
+<p>Yallop’s note lists every one of the 295 cases with its date, place and figures. Nine of them, worked again on this page from nothing but the date and the place, are below. The record is Schaefer’s note of what happened: “seen” by the unaided eye, or not, with what optical aid could add. Agreement this close says the page’s positions and Yallop’s agree; it says nothing new about the eye.</p>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Evening</th><th class="r">Latitude, longitude</th><th class="r">ARCL</th><th class="r">ARCV</th><th class="r">q, Yallop</th><th class="r">q, here</th><th>Recorded</th></tr></thead>
+  <tbody id="checks"></tbody>
+</table></div>
+<div class="prose">
+<p>The rule is fitted to sightings mostly made at low latitudes and from sea level. Yallop notes that his list holds few cases from high latitudes, where the Moon’s path runs nearly along the horizon and it is often first seen in daylight, and that observers on high mountains in very clear air saw crescents the q-test calls invisible.<sup><a href="#s1">1</a></sup> All the angles here are geocentric, as Yallop’s are, and the air is left out; the Moon’s place is good to a few hundredths of a degree, far finer than the bands.</p>
+</div>
+
+<h2 id="sources">Sources</h2>
+<ol class="note">
+  <li id="s1">B. D. Yallop, “<a href="https://astronomycenter.net/pdf/yallop_1997.pdf">A Method for Predicting the First Sighting of the New Crescent Moon</a>”, NAO Technical Note No. 69, HM Nautical Almanac Office, 1997 (revised 1998): the definitions of ARCL, ARCV and DAZ, the crescent width (eqs. 3.8–3.10), the best time (eq. 4.1), the q-test (eq. 6.1) and its six bands (table 5), the Danjon limit, and the 295 observations of table 4, nine of which are recomputed above. Short quotations of the band descriptions.</li>
+  <li id="s2">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Islamic_calendar">Islamic calendar</a>”: months beginning with the sighting of the crescent, and the day beginning at sunset.</li>
+  <li id="s3">Jean Meeus, <em>Astronomical Algorithms</em>, 2nd ed., 1998: the Moon’s position and distance (ch. 47), sidereal time (eq. 12.4), the change of coordinates (ch. 13) and the altitude of the Moon at setting (ch. 15).</li>
+</ol>

@@ -50,6 +50,9 @@ const CHAPTERS = [
   { file: "perigee.html", roman: "xii", title: "The Perigee",
     blurb: "The Moon’s oval orbit, the full moon that meets its near point every 411.78 days, the nearest full moons of two centuries, and the orbit’s turn in 8.85 years.",
     returns: "The full moon at perigee", span: "411.78 days", days: 411.78 },
+  { file: "crescent.html", roman: "xiii", title: "The New Crescent",
+    blurb: "Why nobody sees the new moon and someone sees the crescent a day later: the arc of light, the arc of vision, Yallop’s test of 295 sightings, and where the next one will be seen.",
+    returns: "The first crescent", span: "29 or 30 days", days: 29.530589 },
 ];
 
 // The pages built, and the three the masthead names. Chapters count as
@@ -324,6 +327,32 @@ expect(C.sameCalendarAfter(2026), 2037, "calendar after 2026");
   expect(nearest("1940-01-01", "2016-11-01"), "1948-01-26", "nearest full moon before 2016, since 1940");
   expect(nearest("2016-12-01", "2050-01-01"), "2034-11-25", "nearest full moon after 2016");
   expect(nearest("2001-01-01", "2101-01-01"), "2052-12-06", "nearest full moon of the 21st century");
+}
+
+// The new crescent: Yallop's NAO Technical Note 69, table 4. Each case
+// gives the JD of the new moon less 2,400,000 and the Moon's age in hours
+// at the best time (which fix the evening), latitude, longitude, then
+// ARCL, ARCV, Lag (minutes) and q as Yallop computed them. The page's
+// figures must agree to 0.2 degrees, 2 minutes and 0.01 in q.
+// Also London's sunset on 21 June 2026, 20:21 UT (the Met Office's
+// 9:21 pm BST), to two minutes.
+{
+  const cases = [
+    [45998.008, 51.8, 15.6, 35.6, 29.7, 24.7, 106.5, 2.409], [48390.692, 44.6, 39.0, -76.8, 26.1, 23.1, 133.6, 2.035],
+    [48331.841, 39.9, 39.0, -76.8, 21.7, 21.7, 110.5, 1.617], [47799.407, 75.7, 36.1, -108.8, 34.6, 13.4, 67.0, 1.485],
+    [48006.686, 22.9, 37.7, -121.5, 14.6, 14.5, 76.8, 0.591], [47681.330, 25.0, 50.8, -1.0, 14.5, 11.5, 92.6, 0.270],
+    [45762.272, 29.4, 37.2, -84.1, 14.2, 11.7, 55.9, 0.258], [49896.534, 21.5, -30.1, -71.0, 10.9, 10.9, 51.5, 0.075],
+    [47061.630, 20.5, 37.2, -84.1, 9.9, 4.2, 16.7, -0.620], [46972.733, 16.4, -30.1, -71.0, 9.0, 4.0, 16.8, -0.671],
+    [45702.719, 10.2, 15.6, 35.6, 5.5, 4.2, 15.3, -0.720],
+  ];
+  for (const [jd, age, lat, lon, arcl, arcv, lag, q] of cases) {
+    const e = C.yallopCase(jd, age, lat, lon);
+    const off = !e || e.moonFirst || !(Math.abs(e.arcl - arcl) <= 0.2 && Math.abs(e.arcv - arcv) <= 0.2 && Math.abs(e.lag - lag) <= 2 && Math.abs(e.q - q) <= 0.01);
+    if (off) problems.push(`Yallop case JD ${jd}: ${e && !e.moonFirst ? `ARCL ${e.arcl.toFixed(2)}, ARCV ${e.arcv.toFixed(2)}, lag ${e.lag.toFixed(1)}, q ${e.q.toFixed(3)}` : "no crescent"}`);
+  }
+  expect(C.yallopClass(0.3).code + C.yallopClass(0).code + C.yallopClass(-0.1).code + C.yallopClass(-0.2).code + C.yallopClass(-0.25).code + C.yallopClass(-0.5).code, "ABCDEF", "Yallop bands");
+  const ss = C.crescentEvening(new Date(Date.UTC(2026, 5, 21)), 51.5074, -0.1278).sunset;
+  if (Math.abs(ss - Date.UTC(2026, 5, 21, 20, 21)) > 2 * 60000) problems.push(`London sunset 2026-06-21: ${ss.toISOString()}`);
 }
 
 // The Hebrew calendar: the molad tohu (Sunday 6 October 3761 BC Julian,
