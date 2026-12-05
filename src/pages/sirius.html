@@ -1,0 +1,88 @@
+<!--meta {"title": "The Dog Star", "description": "Sirius's first rising before dawn, the Egyptian year of 365 days that slid past it a day every four years, and the 1,460-year Sothic cycle that brought them together again. Worked out live in your browser.", "script": "sirius.js"} -->
+<p class="kicker">Chapter xiv</p>
+<h1>The Dog Star</h1>
+<p class="lede">For about seventy days each year Sirius, the brightest star in the night sky, is lost in the Sun’s glare. Then one morning it shows again, low in the east just before dawn. In Egypt that morning came just before the Nile’s flood, and a calendar of 365 days began, it seems, on that day.</p>
+
+<div class="prose">
+<p class="dropcap">The Egyptians called the star Sopdet; the Greeks wrote it Sôthis.<sup><a href="#s2">2</a></sup> Its first appearance at dawn is its <em>heliacal rising</em>, the morning it becomes visible again after its time hidden by the Sun.<sup><a href="#s3">3</a></sup> The civil year it seems to have been set by had twelve months of thirty days and five days over, 365 days with no leap day.<sup><a href="#s2">2</a></sup> The star keeps a year of very nearly 365¼ days. So the calendar fell behind the star by a day every four years, and the rising walked forward through every date of the civil year until, after about 1,460 years, it came back to the first day of the first month.<sup><a href="#s1">1</a></sup> That return is the Sothic cycle.</p>
+<p>This page finds the rising for any year from 3000 BC to AD 2500 and any place where Sirius rises, from the star’s position, its own motion across the sky, the turning of the Earth’s axis and the Sun’s place, and reads the result in the Egyptian calendar.</p>
+</div>
+
+<div class="controls">
+  <label for="lat">Latitude</label>
+  <input type="number" id="lat" min="-45" max="65" step="0.01">
+  <label for="lon">Longitude</label>
+  <input type="number" id="lon" min="-180" max="180" step="0.01">
+</div>
+<div class="controls" id="places" aria-label="Places"></div>
+<div class="controls" id="avs" aria-label="Arc of vision"></div>
+<p class="note">Latitude positive for north, longitude positive for east. The arc of vision is how far below the horizon the Sun must be when Sirius rises for the star to be seen; it is explained below. Nothing is stored.</p>
+
+<h2>This year</h2>
+<div class="table-wrap"><table><tbody id="today"></tbody></table></div>
+<figure>
+  <div class="table-wrap"><svg class="chart wide" id="strip" viewBox="0 0 720 150" role="img" aria-labelledby="strip-cap"></svg></div>
+  <figcaption id="strip-cap">The Egyptian year against ours.</figcaption>
+</figure>
+
+<h2>The wandering year</h2>
+<div class="prose">
+<p>The Egyptian New Year, 1 Thoth, comes a day earlier in our Julian calendar every four years, because the Julian calendar has its leap day and the Egyptian had none. In AD 139 it fell on 20 July, and from AD 140 on 19 July.<sup><a href="#s1">1</a></sup> Sirius’s rising, meanwhile, keeps very nearly to the same Julian date for centuries. Plotted against the Egyptian calendar, then, the rising climbs steadily through the year, a day every four years, and drops back to 1 Thoth once in a long lifetime of a civilisation.</p>
+</div>
+<figure>
+  <div class="table-wrap"><svg class="chart wide" id="drift" viewBox="0 0 720 340" role="img" aria-labelledby="drift-cap"></svg></div>
+  <figcaption id="drift-cap">Working out 5,500 risings…</figcaption>
+</figure>
+<div class="table-wrap"><table>
+  <thead><tr><th>Rising on 1 Thoth, first year</th><th>Julian date</th><th class="r">Year of Nabonassar</th><th class="r">Years since the last</th></tr></thead>
+  <tbody id="returns"></tbody>
+</table></div>
+<p class="note" id="returns-note"></p>
+<div class="prose">
+<p>One return is attested. The Roman writer Censorinus, in a book of AD 238, said that the cycle had begun again a hundred years earlier, and recorded the rising on the Egyptian New Year; his date is usually corrected from 21 July to 20 July, and a calculation puts the rising on 20 July 139.<sup><a href="#s1">1</a><a href="#s2">,2</a></sup> This page, for Memphis and an arc of vision of 10°, gets <span id="censorinus">…</span> Counting back whole cycles from it gives the years around 1320 and 2780 BC, which have been proposed as starting points of the calendar; most scholars take the 2780s rather than Eduard Meyer’s 4241 BC, and the evidence for any of them is argued over.<sup><a href="#s1">1</a></sup></p>
+</div>
+
+<h2>Why it is not exactly 1,461 years</h2>
+<div class="prose">
+<p>If Sirius returned to its rising every 365¼ days exactly, the cycle would be exactly 1,461 Egyptian years, which is 1,460 Julian ones. A star on the ecliptic returns with the Sun once a sidereal year, 365.2564 days. Sirius is not on the ecliptic: it lies about 40° south of it, it moves across the sky on its own, and the slow turning of the Earth’s axis carries it north and south against the equator. Together these bring its year close to 365¼ days, but not to it.<sup><a href="#s1">1</a><a href="#s3">,3</a></sup> The table measures it: the interval between risings, averaged over a century, at each millennium.</p>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Around</th><th class="r">Sirius’s declination</th><th class="r">Days between risings</th><th class="r">Over 365¼ days</th><th class="r">A cycle at this rate</th></tr></thead>
+  <tbody id="years"></tbody>
+</table></div>
+<p class="note">The declination is the star’s mean place for the start of that year. The interval is the time from the rising a century before to the one a century after, divided by 200, with the crossing interpolated within the day; “over 365¼” is in minutes.</p>
+<div class="prose">
+<p id="years-text"></p>
+</div>
+
+<h2>The arc of vision</h2>
+<div class="prose">
+<p>A bright star can be seen in twilight once the Sun is far enough below the horizon. The usual measure is the <em>arcus visionis</em>, the difference in height between the star and the Sun’s centre at the moment the star rises.<sup><a href="#s5">5</a></sup> Each morning Sirius rises about four minutes earlier against the Sun, and the Sun stands about a degree lower at that moment, so the arc decides the day. Rita Gautschy, comparing calculations with Egyptian records, found a mean arc for Sirius of about 10°, with 9° to 11° plausible according to how clear the air is; Bradley Schaefer had argued for about 11°.<sup><a href="#s4">4</a></sup> Each degree moves the rising by about a day, and so moves the year of a Sothic return by about four years.</p>
+<p>The place matters more. The farther south, the earlier Sirius clears the horizon before the Sun: it was seen at Cairo some eight days after Aswan, and on the Mediterranean coast eight to ten days after.<sup><a href="#s1">1</a><a href="#s3">,3</a></sup> With a single arc of vision for every latitude, this page finds a smaller gap; the chart shows it. The Egyptians observed the star at Memphis or Heliopolis, at Thebes and at Elephantine, and an observation put at the wrong one can move a date by decades.<sup><a href="#s1">1</a></sup></p>
+</div>
+<figure>
+  <div class="table-wrap"><svg class="chart wide" id="lat-chart" viewBox="0 0 720 300" role="img" aria-labelledby="lat-cap"></svg></div>
+  <figcaption id="lat-cap"></figcaption>
+</figure>
+
+<h2>The calendar mended</h2>
+<div class="prose">
+<p>In 238 BC Ptolemy III’s decree of Canopus ordered a sixth day over every fourth year, which would have held the calendar to the star; it was resisted and dropped. In 26 or 25 BC Augustus imposed the leap day on the Alexandrian calendar, and its first fell in 22 BC. From then on 1 Thoth kept to 29 August, or 30 August in the year before a Julian leap year, and the wandering stopped.<sup><a href="#s2">2</a></sup> The old count carried on alongside it: astronomers went on dating by the unreformed year, and Ptolemy’s tables count days from the first year of Nabonassar, 747 BC.<sup><a href="#s2">2</a></sup> The page counts from that epoch too.</p>
+</div>
+
+<h2>The working</h2>
+<div class="prose">
+<p>Sirius’s place for the year 2000 and its motion across the sky, 0.546″ a year west and 1.223″ south,<sup><a href="#s6">6</a></sup> are carried to the year in question, and then precessed with the IAU 1976 angles of Meeus’s chapter 21. The Sun is Meeus’s chapter 25, with the eccentricity and the equation of the centre allowed to change with time, and the obliquity of chapter 22.<sup><a href="#s7">7</a></sup> For each morning the page finds when Sirius rises, its centre 34′ below the true horizon because the air lifts it, and how far below the horizon the Sun is then. The heliacal rising is the first morning on which that depth reaches the arc of vision. Clock time in the ancient world uses the long-term estimate of ΔT, the drift of the Earth’s rotation, which is uncertain by hours at 3000 BC; that is a fraction of a day’s change in the Sun’s depth.</p>
+<p>The result is a model, not an observation: it knows nothing of haze on the horizon or the eye looking for the star, and the rule of a fixed arc of vision is a simplification Gautschy and others refine. Its checks are those the build runs: 1 Thoth on 20 July 139 and on 19 July 140; the rising at Memphis on 20 July 139, on 1 Thoth; the rising at Heliopolis in AD 1 and AD 500 within a day of 18 and 20 July; and a Sothic year a minute or two longer than 365¼ days.<sup><a href="#s1">1</a><a href="#s2">,2</a><a href="#s3">,3</a></sup></p>
+</div>
+
+<h2 id="sources">Sources</h2>
+<ol class="note">
+  <li id="s1">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Sothic_cycle">Sothic cycle</a>” (CC BY-SA 4.0): the cycle of 1,461 Egyptian or 1,460 Julian years; Censorinus and the rising of 139; 1 Thoth on 20 July 139 and 19 July 140–142; the proposed epochs; the sites of observation and the eight days between Aswan and Cairo; why Sirius’s year is near 365¼ days.</li>
+  <li id="s2">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Egyptian_calendar">Egyptian calendar</a>” (CC BY-SA 4.0): the months and seasons; Sopdet and Sôthis; the risings at Heliopolis in AD 1 and AD 500; the decree of Canopus and the Alexandrian reform.</li>
+  <li id="s3">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Heliacal_rising">Heliacal rising</a>” (CC BY-SA 4.0): the definition; Sirius about 40° from the ecliptic; the Sothic year about a minute longer than the Julian; the later rising on the Mediterranean coast.</li>
+  <li id="s4">Rita Gautschy, “<a href="https://edoc.unibas.ch/21752">Der Stern Sirius im Alten Ägypten</a>”, <em>Zeitschrift für ägyptische Sprache und Altertumskunde</em> 138 (2011), abstract: the arc of vision of about 10°, 9°–11° by the clearness of the air. Schaefer’s 11°, from his 2000 paper in the <em>Journal for the History of Astronomy</em>, as summarised in search results; not read in full.</li>
+  <li id="s5">IMCCE, Paris Observatory, “<a href="https://promenade.imcce.fr/en/pages6/724.html">Heliacal rising of Sirius</a>”: the definition of the arcus visionis.</li>
+  <li id="s6">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Sirius">Sirius</a>” (CC BY-SA 4.0): the star’s position for J2000 and its proper motion.</li>
+  <li id="s7">Jean Meeus, <em>Astronomical Algorithms</em>, 2nd ed., 1998: Julian dates (ch. 7), sidereal time (eq. 12.4), precession (ch. 21), the obliquity (eq. 22.2) and the Sun (ch. 25).</li>
+</ol>
