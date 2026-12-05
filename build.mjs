@@ -53,6 +53,9 @@ const CHAPTERS = [
   { file: "crescent.html", roman: "xiii", title: "The New Crescent",
     blurb: "Why nobody sees the new moon and someone sees the crescent a day later: the arc of light, the arc of vision, Yallop’s test of 295 sightings, and where the next one will be seen.",
     returns: "The first crescent", span: "29 or 30 days", days: 29.530589 },
+  { file: "sirius.html", roman: "xiv", title: "The Dog Star",
+    blurb: "Sirius’s first rising before dawn, the Egyptian year of 365 days that slid past it a day every four years, and the Sothic cycle of about fourteen and a half centuries that brought them together again.",
+    returns: "Sirius’s rising on the Egyptian New Year", span: "about 1,455 years", days: 1455 * 365.25 },
 ];
 
 // The pages built, and the three the masthead names. Chapters count as
@@ -486,6 +489,38 @@ expect(`${pesachSpan.sort()[0]} ${pesachSpan.at(-1)}`, "03-26 04-25", "Passover 
   const minor = C.moonExtremes(new Date("2014-10-01T00:00:00Z"), new Date("2016-10-01T00:00:00Z")).filter((e) => e.north);
   const least = Math.min(...minor.map((e) => e.decl));
   if (Math.abs(least - 18.13) > 0.05) problems.push(`minor standstill reach: ${least}`);
+}
+
+// The Dog Star: the Egyptian day count against Wikipedia's 1 Thoth on
+// 20 July 139 and 19 July 140 (Julian) and its "2775" for the Nabonassar
+// year of December 2026; Sirius's first rising at Memphis (arc of vision
+// 10°) on 20 July 139, on 1 Thoth, as Censorinus has it; at Heliopolis in
+// AD 1 and 500 within a day of Wikipedia's 18 and 20 July; the year of
+// the rising between 365.25 and 365.2525 days; and the 1 Thoth risings
+// of 3000 BC to AD 1500 about 1,450 to 1,460 years apart, with one in 139.
+{
+  const j = C.jdnFromJulian(139, 7, 20), e = C.egyptianFromJDN(j);
+  if (e.doy !== 0 || C.egyptianFromJDN(C.jdnFromJulian(140, 7, 19)).doy !== 0) problems.push("1 Thoth in 139 or 140");
+  if (C.egyptianFromJDN(C.jdnFromJulian(2026, 11, 22)).year !== 2775) problems.push("Nabonassar year 2775");
+  const back = C.julianFromJDN(C.jdnFromJulian(-746, 2, 26));
+  if (back.year !== -746 || back.month !== 2 || back.day !== 26 || C.jdnFromJulian(-746, 2, 26) !== C.EGYPT_EPOCH) problems.push("Nabonassar epoch");
+  const m = C.heliacalRising(139, 29.85, 31.25, 10);
+  if (m?.jdn !== j) problems.push(`Sirius at Memphis in 139: ${m && JSON.stringify(C.julianFromJDN(m.jdn))}`);
+  for (const [y, d] of [[1, 18], [500, 20]]) {
+    const h = C.heliacalRising(y, 30.13, 31.30, 10);
+    if (!h || Math.abs(h.jdn - C.jdnFromJulian(y, 7, d)) > 1) problems.push(`Sirius at Heliopolis in ${y}`);
+  }
+  const a = C.heliacalRising(-1100, 29.85, 31.25, 10), b = C.heliacalRising(-900, 29.85, 31.25, 10);
+  const S = (b.frac - a.frac) / 200;
+  if (S < 365.25 || S > 365.2525) problems.push(`Sothic year near 1000 BC: ${S}`);
+  const wraps = [];
+  let prev = null;
+  for (let y = -3000; y <= 1500; y++) {
+    const r = C.heliacalRising(y, 29.85, 31.25, 10), d = C.egyptianFromJDN(r.jdn).doy;
+    if (prev !== null && d < prev - 300) wraps.push(y);
+    prev = d;
+  }
+  if (!wraps.includes(139) || wraps.length !== 3 || wraps.slice(1).some((w, i) => w - wraps[i] < 1450 || w - wraps[i] > 1460)) problems.push(`Sothic returns: ${wraps}`);
 }
 
 if (problems.length) {
