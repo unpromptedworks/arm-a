@@ -1034,3 +1034,119 @@ export function yallopCase(jd, age, lat, lon) {
   const d = new Date(t);
   return crescentEvening(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())), lat, lon);
 }
+
+// ---------- Sirius and the Egyptian year ----------
+// The Egyptian civil year: twelve months of thirty days and five days
+// over, 365 days with no leap day. Days are counted from 1 Thoth of the
+// first year of the era of Nabonassar, Julian Day Number 1,448,638
+// (26 February 747 BC, Julian), the era Ptolemy dated by.
+export const EGYPT_EPOCH = 1448638;
+export const EGYPT_MONTHS = ["Thoth", "Phaophi", "Athyr", "Choiak", "Tybi", "Mechir",
+  "Phamenoth", "Pharmuthi", "Pachons", "Payni", "Epiphi", "Mesore"];
+export const EGYPT_SEASONS = ["Akhet", "Peret", "Shemu"];
+// Year (of Nabonassar), month (1–13, 13 being the five days over), day,
+// and the day of the year (0–364), for a Julian Day Number.
+export function egyptianFromJDN(jdn) {
+  const n = jdn - EGYPT_EPOCH, year = Math.floor(n / 365) + 1, doy = n - (year - 1) * 365;
+  return { year, month: Math.floor(doy / 30) + 1, day: (doy % 30) + 1, doy };
+}
+// Julian-calendar date (astronomical year: 0 is 1 BC) from a Julian Day
+// Number, and back (Meeus ch. 7, Julian branch).
+export function julianFromJDN(jdn) {
+  const b = jdn + 1524, c = Math.floor((b - 122.1) / 365.25), d = Math.floor(365.25 * c);
+  const e = Math.floor((b - d) / 30.6001), day = b - d - Math.floor(30.6001 * e);
+  const month = e < 14 ? e - 1 : e - 13;
+  return { year: month > 2 ? c - 4716 : c - 4715, month, day };
+}
+export const jdnFromJulian = (Y, m, d) => {
+  if (m <= 2) { Y -= 1; m += 12; }
+  return Math.floor(365.25 * (Y + 4716)) + Math.floor(30.6001 * (m + 1)) + d - 1524;
+};
+
+// Sirius at the J2000 epoch, with its proper motion (Hipparcos, new
+// reduction): right ascension and declination in degrees, motions in
+// seconds of arc a year (the first along the sky, μα cos δ).
+export const SIRIUS = { ra: 101.28715533, dec: -16.71611586, pmRA: -0.54601, pmDec: -1.22307 };
+// Sirius's mean place for an epoch t (Julian centuries of TT from J2000):
+// proper motion carried along linearly, then precession from J2000 by the
+// IAU 1976 angles ζ, z, θ (Meeus eqs. 21.3, 21.4).
+export function siriusPlace(t) {
+  const yrs = t * 100;
+  const dec0 = (SIRIUS.dec + SIRIUS.pmDec * yrs / 3600) * RAD;
+  const ra0 = (SIRIUS.ra + SIRIUS.pmRA * yrs / 3600 / Math.cos(SIRIUS.dec * RAD)) * RAD;
+  const zeta = (2306.2181 * t + 0.30188 * t * t + 0.017998 * t ** 3) / 3600 * RAD;
+  const z = (2306.2181 * t + 1.09468 * t * t + 0.018203 * t ** 3) / 3600 * RAD;
+  const th = (2004.3109 * t - 0.42665 * t * t - 0.041833 * t ** 3) / 3600 * RAD;
+  const A = Math.cos(dec0) * Math.sin(ra0 + zeta);
+  const B = Math.cos(th) * Math.cos(dec0) * Math.cos(ra0 + zeta) - Math.sin(th) * Math.sin(dec0);
+  const Cc = Math.sin(th) * Math.cos(dec0) * Math.cos(ra0 + zeta) + Math.cos(th) * Math.sin(dec0);
+  const ra = (Math.atan2(A, B) + z) / RAD;
+  return { ra: ((ra % 360) + 360) % 360, dec: Math.asin(Cc) / RAD };
+}
+// The Sun for any epoch of the last few thousand years (Meeus ch. 25, the
+// lower-accuracy method, with the time-dependent eccentricity and centre),
+// and the mean obliquity of eq. 22.2: right ascension and declination of
+// date, degrees. t is Julian centuries of TT from J2000.
+export function sunLongTerm(t) {
+  const L0 = 280.46646 + 36000.76983 * t + 0.0003032 * t * t;
+  const M = (357.52911 + 35999.05029 * t - 0.0001537 * t * t) * RAD;
+  const Cn = (1.914602 - 0.004817 * t - 0.000014 * t * t) * Math.sin(M)
+    + (0.019993 - 0.000101 * t) * Math.sin(2 * M) + 0.000289 * Math.sin(3 * M);
+  const lon = (L0 + Cn) * RAD;
+  const eps = (23.4392911 - (46.815 * t + 0.00059 * t * t - 0.001813 * t ** 3) / 3600) * RAD;
+  const ra = Math.atan2(Math.cos(eps) * Math.sin(lon), Math.cos(lon)) / RAD;
+  return { ra: ((ra % 360) + 360) % 360, dec: Math.asin(Math.sin(eps) * Math.sin(lon)) / RAD, eps: eps / RAD };
+}
+
+// Greenwich mean sidereal time, degrees, from a Julian Date in UT.
+const gmst = (jd) => {
+  const t = (jd - 2451545) / 36525;
+  return ((280.46061837 + 360.98564736629 * (jd - 2451545) + 0.000387933 * t * t - t * t * t / 38710000) % 360 + 360) % 360;
+};
+// ΔT in days for a Julian Date: the long-term parabola of Morrison and
+// Stephenson as Espenak and Meeus give it, used by deltaT() above.
+const dTdays = (jd) => deltaT(2000 + (jd - 2451545) / 365.25) / 86400;
+
+// Sirius rises when its centre is 34′ below the true horizon (refraction).
+export const STAR_RISING = -34 / 60;
+// For the morning of the local day that starts at Julian Day Number
+// `jdn` (local midnight), at latitude `lat` and longitude `lon` (east
+// positive): the moment Sirius rises (JD, UT) and the Sun's altitude then.
+// The Sun's altitude at the star's rising is what the arcus visionis is
+// measured against. Null if Sirius never rises there.
+export function siriusMorning(jdn, lat, lon) {
+  const mid = jdn - 0.5 - lon / 360; // local mean midnight, UT
+  const tt = (mid - 2451545 + dTdays(mid)) / 36525;
+  const s = siriusPlace(tt), p = lat * RAD, d = s.dec * RAD;
+  const cosH = (Math.sin(STAR_RISING * RAD) - Math.sin(p) * Math.sin(d)) / (Math.cos(p) * Math.cos(d));
+  if (cosH > 1 || cosH < -1) return null;
+  const H0 = Math.acos(cosH) / RAD;
+  const target = s.ra - H0 - lon; // Greenwich sidereal time at the rising
+  const jd = mid + ((((target - gmst(mid)) % 360) + 360) % 360) / 360.98564736629;
+  const t2 = (jd - 2451545 + dTdays(jd)) / 36525;
+  const sun = sunLongTerm(t2);
+  const H = (gmst(jd) + lon - sun.ra) * RAD, sd = sun.dec * RAD;
+  const alt = Math.asin(Math.sin(p) * Math.sin(sd) + Math.cos(p) * Math.cos(sd) * Math.cos(H)) / RAD;
+  const rising = Math.sin(H) < 0; // the Sun east of the meridian: dawn, not dusk
+  return { jd, sunAlt: alt, dawn: rising, sirius: s };
+}
+// The heliacal rising of Sirius in a Julian year (astronomical numbering)
+// at a place, with an arcus visionis `av` in degrees: the first morning on
+// which the Sun is at least `av` below the horizon when Sirius rises. Each
+// morning the star rises about four minutes earlier against the Sun, so
+// the Sun's depression grows by about a degree a day; `frac` interpolates
+// the crossing within the day, for smooth comparisons between years.
+export function heliacalRising(year, lat, lon, av = 10) {
+  const start = jdnFromJulian(year, 4, 1);
+  let prev = siriusMorning(start - 1, lat, lon);
+  for (let k = 0; k < 220; k++) {
+    const jdn = start + k, m = siriusMorning(jdn, lat, lon);
+    if (!m) return null;
+    if (m.dawn && prev && prev.dawn && prev.sunAlt > -av && m.sunAlt <= -av) {
+      const frac = (prev.sunAlt + av) / (prev.sunAlt - m.sunAlt);
+      return { jdn, frac: jdn - 1 + frac, sunAlt: m.sunAlt, jd: m.jd, sirius: m.sirius };
+    }
+    prev = m;
+  }
+  return null;
+}
