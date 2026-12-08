@@ -132,6 +132,24 @@ th { font-weight: 400; font-variant: small-caps; letter-spacing: 0.05em; color: 
 td.r, th.r { text-align: right; }
 tr.hit td { color: var(--rubric); }
 
+/* The front page's ledger: one row per chapter. On a phone each row
+   stacks into a small block, chapter above its two lines. */
+.ledger { width: 100%; font-size: 1.02rem; }
+.ledger th[scope="row"] { font-variant: normal; letter-spacing: 0; color: var(--ink); white-space: nowrap; padding-right: 1.2rem; }
+.ledger th[scope="row"] .roman { display: inline-block; min-width: 2.1rem; color: var(--rubric); font-variant: small-caps; }
+.ledger td { width: 42%; }
+.ledger td.next { color: var(--ink); }
+.ledger td.now { color: var(--ink-soft); }
+.ledger .soon { color: var(--rubric); }
+@media (max-width: 40rem) {
+  .ledger, .ledger tbody, .ledger tr, .ledger th, .ledger td { display: block; width: auto; }
+  .ledger thead { display: none; }
+  .ledger tr { border-top: 1px solid var(--rule); padding: 0.55rem 0 0.6rem; }
+  .ledger th, .ledger td { border: 0; padding: 0.05rem 0; }
+  .ledger th[scope="row"] { font-size: 1.15rem; white-space: normal; }
+  .ledger td { padding-left: 2.1rem; }
+}
+
 .working { font-size: 1rem; }
 .working td:first-child { font-family: var(--mono); font-size: 0.85rem; color: var(--rubric); }
 .working td:nth-child(2) { font-family: var(--mono); font-size: 0.82rem; color: var(--ink-soft); }

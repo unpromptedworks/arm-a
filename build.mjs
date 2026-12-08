@@ -94,6 +94,16 @@ ${rows}
 <div class="ladder-scale" aria-hidden="true">${scale}</div>`;
 }
 
+// The front page's ledger: one row per chapter, in contents order, with
+// two cells that today.js fills in when the page is opened.
+const key = (c) => c.file.replace(/\.html$/, "");
+const ledger = () => `<div class="table-wrap"><table class="ledger">
+<thead><tr><th>Chapter</th><th>Where it stands</th><th>Comes round next</th></tr></thead>
+<tbody>
+${CHAPTERS.map((c) => `<tr id="l-${key(c)}"><th scope="row"><span class="roman">${c.roman}.</span><a href="${c.file}">${c.title}</a></th><td class="now">…</td><td class="next">…</td></tr>`).join("\n")}
+</tbody>
+</table></div>`;
+
 function pager(file) {
   const i = CHAPTERS.findIndex((c) => c.file === file);
   if (i < 0) return "";
@@ -153,7 +163,7 @@ function layout(file, meta, body) {
   </nav>
 </header>
 <main>
-${body.trim().replace("<!--chapters-->", chapterList()).replace("<!--ladder-->", ladder())}${pager(file)}
+${body.trim().replace("<!--chapters-->", chapterList()).replace("<!--ladder-->", ladder()).replace("<!--ledger-->", ledger())}${pager(file)}
 </main>
 <footer class="colophon">
   <p>${meta.script ? "Every figure on this page was worked out in your browser when it loaded. " : ""}Nothing is fetched and nothing you enter leaves your device.</p>
@@ -231,6 +241,15 @@ for (const c of CHAPTERS) {
   const want = WORDS[CHAPTERS.length];
   const src = readFileSync(join(SRC, "pages", "contents.html"), "utf8");
   if (!want || !src.includes(`<h1>${want} things`) || !src.includes(`The ${want.toLowerCase()} chapters`)) problems.push(`contents.html: chapter count is not "${want}"`);
+}
+// Every chapter has a row on the front page, and today.js fills each one.
+{
+  const today = readFileSync(join(SRC, "assets", "today.js"), "utf8");
+  const page = readFileSync(join(OUT, "index.html"), "utf8");
+  for (const c of CHAPTERS) {
+    if (!page.includes(`id="l-${key(c)}"`)) problems.push(`index.html: no ledger row for ${c.file}`);
+    if (!today.includes(`row("${key(c)}"`)) problems.push(`today.js: does not fill the ledger row for ${c.file}`);
+  }
 }
 for (const f of ["index.html", "contents.html"]) {
   if (readFileSync(join(OUT, f), "utf8").includes("<!--")) problems.push(`${f}: unfilled marker`);
@@ -376,6 +395,25 @@ expect([...lengths].sort().join(" "), "353 354 355 383 384 385", "Hebrew year le
 const pesachSpan = [];
 for (let G = 1900; G <= 2100; G++) pesachSpan.push(iso(C.passover(G + 3760)).slice(5));
 expect(`${pesachSpan.sort()[0]} ${pesachSpan.at(-1)}`, "03-26 04-25", "Passover span 1900-2100");
+
+// Hebrew dates day by day against the hebrew calendar of the ICU library
+// built into Node, every day from 1900 to 2100: year, day of the month,
+// and the month's name (ICU spells two of them differently).
+{
+  const f = new Intl.DateTimeFormat("en-u-ca-hebrew", { timeZone: "UTC", year: "numeric", month: "long", day: "numeric" });
+  if (f.resolvedOptions().calendar !== "hebrew") problems.push("Node lacks the hebrew calendar to check against");
+  else {
+    const SPELL = { Tamuz: "Tammuz", Adar: "Adar" };
+    let bad = 0, first = "";
+    for (let t = Date.UTC(1900, 0, 1); t < Date.UTC(2100, 0, 1); t += 86400000) {
+      const d = new Date(t), h = C.hebrewFromDate(d), p = Object.fromEntries(f.formatToParts(d).map((x) => [x.type, x.value]));
+      const name = SPELL[p.month] ?? p.month;
+      if (`${h.year} ${h.name} ${h.day}` !== `${parseInt(p.year, 10)} ${name} ${p.day}`) { bad++; first ||= `${iso(d)}: ${h.day} ${h.name} ${h.year} vs ${p.day} ${p.month} ${p.year}`; }
+    }
+    expect(bad, 0, `Hebrew dates disagreeing with ICU hebrew${first ? ", first " + first : ""}`);
+  }
+  expect(Object.values(C.hebrewFromDate(new Date(Date.UTC(2026, 11, 5)))).join(" "), "5787 3 Kislev 25", "first day of Hanukkah 2026");
+}
 
 // The Islamic calendar: the tabular rule against the islamic-civil
 // calendar of the ICU library built into Node, every 3 days from 622 to
