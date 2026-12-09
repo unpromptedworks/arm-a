@@ -548,6 +548,28 @@ export function hebrewYearOf(date) {
   while (roshHashanah(Y) > date) Y--;
   return Y;
 }
+// The months of year Y and their lengths. Tishri, Shevat, Adar I, Nisan,
+// Sivan and Av have 30 days; Tevet, Adar (Adar II), Iyar, Tammuz and Elul
+// 29. Heshvan and Kislev make up the year: both 29 in a deficient year
+// (353 or 383 days), 29 and 30 in a regular one (354, 384), both 30 in a
+// complete one (355, 385).
+export const HEBREW_MONTHS = ["Tishri", "Heshvan", "Kislev", "Tevet", "Shevat", "Adar", "Nisan", "Iyar", "Sivan", "Tammuz", "Av", "Elul"];
+export function hebrewMonths(Y) {
+  const k = hebrewYearLength(Y) % 10, leap = isLeapHebrew(Y); // 3, 4 or 5
+  const len = [30, k === 5 ? 30 : 29, k === 3 ? 29 : 30, 29, 30, ...(leap ? [30, 29] : [29]), 30, 29, 30, 29, 30, 29];
+  const names = leap ? [...HEBREW_MONTHS.slice(0, 5), "Adar I", "Adar II", ...HEBREW_MONTHS.slice(6)] : HEBREW_MONTHS;
+  return names.map((name, i) => ({ name, days: len[i] }));
+}
+// The Hebrew date of the daytime of a moment's UTC day (the Hebrew day
+// began at the evening before): year, month (1 = Tishri, in the order of
+// that year's months) with its name, and day.
+export function hebrewFromDate(date) {
+  const day = new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
+  const Y = hebrewYearOf(day), months = hebrewMonths(Y);
+  let n = Math.round((day - roshHashanah(Y)) / DAY_MS), m = 0;
+  while (n >= months[m].days) n -= months[m++].days;
+  return { year: Y, month: m + 1, name: months[m].name, day: n + 1 };
+}
 
 // ---------- The Islamic calendar ----------
 // The tabular (arithmetic) Islamic calendar: twelve months alternately
@@ -1034,6 +1056,26 @@ export function yallopCase(jd, age, lat, lon) {
   const d = new Date(t);
   return crescentEvening(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())), lat, lon);
 }
+
+// The local calendar day of a moment at a longitude, as a UTC midnight Date.
+export const localDay = (t, lon) => {
+  const d = new Date(+t + (lon / 15) * 3600000);
+  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
+};
+// The first `n` evenings after a new moon at a place, from the new moon's
+// local day on: each { d, e (crescentEvening), before (sunset came before
+// the new moon) }.
+export function crescentEvenings(conj, lat, lon, n) {
+  const d0 = localDay(conj, lon), out = [];
+  for (let i = 0; i < n; i++) {
+    const d = new Date(d0.getTime() + i * DAY_MS);
+    const e = crescentEvening(d, lat, lon);
+    out.push({ d, e, before: !e || e.sunset < conj });
+  }
+  return out;
+}
+// An evening on which the q-test gives the naked eye a chance (bands A, B).
+export const crescentSeen = (r) => r.e && !r.before && !r.e.moonFirst && (r.e.cls.code === "A" || r.e.cls.code === "B");
 
 // ---------- Sirius and the Egyptian year ----------
 // The Egyptian civil year: twelve months of thirty days and five days

@@ -13,11 +13,7 @@ const hm = (d) => d.toLocaleTimeString("en-GB", { ...utc, hour: "2-digit", minut
 const when = (d) => `${dayY(d)}, ${hm(d)}`;
 const place = (lat, lon) => `${f(Math.abs(lat), 2)}° ${lat < 0 ? "S" : "N"}, ${f(Math.abs(lon), 2)}° ${lon < 0 ? "W" : "E"}`;
 
-// The local calendar day at a longitude, as a UTC midnight Date.
-const localDay = (t, lon) => {
-  const d = new Date(t + (lon / 15) * HOUR);
-  return new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-};
+const localDay = C.localDay;
 
 const PLACES = [
   ["Mecca", 21.42, 39.83], ["Rabat", 34.02, -6.84], ["Cairo", 30.04, 31.24], ["Istanbul", 41.01, 28.98],
@@ -36,18 +32,7 @@ lat = Math.max(-65, Math.min(65, lat));
 const kNow = C.nextPhaseK(new Date(now.getTime() - 3 * DAY), 0);
 const conj = C.truePhase(kNow);
 
-// The evenings after a conjunction at a place, from its local day on.
-function evenings(conjDate, lat, lon, n) {
-  const d0 = localDay(conjDate.getTime(), lon);
-  const out = [];
-  for (let i = 0; i < n; i++) {
-    const d = new Date(d0.getTime() + i * DAY);
-    const e = C.crescentEvening(d, lat, lon);
-    out.push({ d, e, before: !e || e.sunset < conjDate });
-  }
-  return out;
-}
-const seen = (r) => r.e && !r.before && !r.e.moonFirst && (r.e.cls.code === "A" || r.e.cls.code === "B");
+const evenings = C.crescentEvenings, seen = C.crescentSeen;
 
 // ---------- the bands ----------
 $("bands").innerHTML = C.YALLOP.map((b, i) => {
