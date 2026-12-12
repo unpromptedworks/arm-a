@@ -56,6 +56,9 @@ const CHAPTERS = [
   { file: "sirius.html", roman: "xiv", title: "The Dog Star",
     blurb: "Sirius’s first rising before dawn, the Egyptian year of 365 days that slid past it a day every four years, and the Sothic cycle of about fourteen and a half centuries that brought them together again.",
     returns: "Sirius’s rising on the Egyptian New Year", span: "about 1,455 years", days: 1455 * 365.25 },
+  { file: "coptic.html", roman: "xv", title: "The Coptic Year",
+    blurb: "The Egyptian year given a leap day and kept to this day by the Coptic and Ethiopian churches: thirteen months, the four years of the evangelists, and a New Year that slips a day against ours three times in four centuries.",
+    returns: "The sixth day over", span: "1,461 days", days: 1461 },
 ];
 
 // The pages built, and the three the masthead names. Chapters count as
@@ -237,7 +240,7 @@ for (const c of CHAPTERS) {
   if (!src.includes(`<h1>${c.title}</h1>`)) problems.push(`${c.file}: h1 is not "${c.title}"`);
 }
 {
-  const WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen"];
+  const WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"];
   const want = WORDS[CHAPTERS.length];
   const src = readFileSync(join(SRC, "pages", "contents.html"), "utf8");
   if (!want || !src.includes(`<h1>${want} things`) || !src.includes(`The ${want.toLowerCase()} chapters`)) problems.push(`contents.html: chapter count is not "${want}"`);
@@ -559,6 +562,38 @@ expect(`${pesachSpan.sort()[0]} ${pesachSpan.at(-1)}`, "03-26 04-25", "Passover 
     prev = d;
   }
   if (!wraps.includes(139) || wraps.length !== 3 || wraps.slice(1).some((w, i) => w - wraps[i] < 1450 || w - wraps[i] > 1460)) problems.push(`Sothic returns: ${wraps}`);
+}
+
+// The Coptic and Ethiopian years: every day from 1700 to 2300 against the
+// coptic and ethiopic calendars of the ICU library built into Node (year,
+// month, day, and back again); the epochs; Nayrouz on 11 September 2026
+// and 12 September 2027 (Wikipedia: the 12th before a Gregorian leap
+// year); 29 Koiak on 7 January from 1901 to 2100, or 8 January after a leap year.
+{
+  for (const [cal, epoch] of [["coptic", C.COPTIC_EPOCH], ["ethiopic", C.ETHIOPIAN_EPOCH]]) {
+    const f = new Intl.DateTimeFormat(`en-u-ca-${cal}`, { timeZone: "UTC", year: "numeric", month: "numeric", day: "numeric" });
+    if (f.resolvedOptions().calendar !== cal) { problems.push(`Node lacks the ${cal} calendar to check against`); continue; }
+    let bad = 0, first = "";
+    for (let t = Date.UTC(1700, 0, 1); t < Date.UTC(2300, 0, 1); t += 86400000) {
+      const jdn = t / 86400000 + 2440588, a = C.alexandrianFromJDN(epoch, jdn);
+      const p = Object.fromEntries(f.formatToParts(new Date(t)).map((x) => [x.type, x.value]));
+      if (`${a.year} ${a.month} ${a.day}` !== `${parseInt(p.year, 10)} ${p.month} ${p.day}` || C.jdnFromAlexandrian(epoch, a.year, a.month, a.day) !== jdn) {
+        bad++; first ||= `${iso(new Date(t))}: ${a.year}/${a.month}/${a.day} vs ${p.year}/${p.month}/${p.day}`;
+      }
+    }
+    expect(bad, 0, `${cal} dates disagreeing with ICU${first ? ", first " + first : ""}`);
+  }
+  const g = (jdn) => iso(new Date((jdn - 2440588) * 86400000));
+  expect(C.COPTIC_EPOCH - C.ETHIOPIAN_EPOCH, 276 * 365 + 69, "the 276 years between the eras");
+  expect(g(C.jdnFromAlexandrian(C.COPTIC_EPOCH, 1743, 1, 1)), "2026-09-11", "Nayrouz 1743");
+  expect(g(C.jdnFromAlexandrian(C.COPTIC_EPOCH, 1744, 1, 1)), "2027-09-12", "Nayrouz 1744");
+  expect(g(C.jdnFromAlexandrian(C.ETHIOPIAN_EPOCH, 2019, 1, 1)), "2026-09-11", "Enkutatash 2019");
+  // 7 January in ordinary years; 8 January after a sixth day over, when
+  // 29 Koiak is the Julian 26 December (Wikipedia's months table: Koiak
+  // runs to 8 January).
+  let xmas = 0;
+  for (let y = 1617; y <= 1816; y++) if (g(C.jdnFromAlexandrian(C.COPTIC_EPOCH, y, 4, 29)).slice(5) !== (C.isLeapAlexandrian(y - 1) ? "01-08" : "01-07")) xmas++;
+  expect(xmas, 0, "29 Koiak on 7 (or 8) January, 1901-2100");
 }
 
 if (problems.length) {
