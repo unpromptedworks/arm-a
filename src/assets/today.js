@@ -228,3 +228,13 @@ row("sirius", () => {
     `Sirius’s first dawn rising at Memphis: ${when(g, { utc: true })}, ${egy(C.egyptianFromJDN(r.jdn))}`,
   ];
 });
+row("coptic", () => {
+  const jdn = Math.floor(todayUTC / DAY) + 2440588;
+  const c = C.alexandrianFromJDN(C.COPTIC_EPOCH, jdn), e = C.alexandrianFromJDN(C.ETHIOPIAN_EPOCH, jdn);
+  const name = c.month === 13 ? "Pi Kogi Enavot" : C.COPTIC_MONTHS[c.month - 1];
+  const next = C.alexandrianYearStart(C.COPTIC_EPOCH, c.year + 1);
+  return [
+    `${c.day} ${name} ${c.year} (Coptic); ${e.day} ${C.ETHIOPIAN_MONTHS[e.month - 1]} ${e.year} (Ethiopian), the ${C.EVANGELISTS[e.year % 4]} year`,
+    `New Year, 1 Thout and 1 Meskerem ${c.year + 1} and ${e.year + 1}: ${when(new Date((next - 2440588) * DAY), { utc: true })}`,
+  ];
+});

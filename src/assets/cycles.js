@@ -1192,3 +1192,33 @@ export function heliacalRising(year, lat, lon, av = 10) {
   }
   return null;
 }
+
+// ---------- The Coptic and Ethiopian years ----------
+// The Alexandrian year, the Egyptian one mended: twelve months of thirty
+// days and five days over, six in every fourth year, the year before a
+// Julian leap year. Two eras count it. The Coptic year 1 began on 29
+// August 284 (Julian), the year Diocletian became emperor; the Ethiopian
+// (Amete Mihret) year 1 on 29 August 8. Each epoch is the Julian Day
+// Number of 1 Thout (Meskerem) of year 1.
+export const COPTIC_EPOCH = jdnFromJulian(284, 8, 29); // 1,825,030
+export const ETHIOPIAN_EPOCH = jdnFromJulian(8, 8, 29); // 1,724,221
+export const COPTIC_MONTHS = ["Thout", "Paopi", "Hathor", "Koiak", "Tobi", "Meshir",
+  "Paremhat", "Parmouti", "Pashons", "Paoni", "Epip", "Mesori", "Pi Kogi Enavot"];
+export const ETHIOPIAN_MONTHS = ["Meskerem", "Tikimt", "Hidar", "Tahsas", "Tir", "Yekatit",
+  "Megabit", "Miyazya", "Ginbot", "Sene", "Hamle", "Nehase", "Pagume"];
+// The four years of the Ethiopian cycle, named for the evangelists; the
+// Luke year has the sixth day of Pagume.
+export const EVANGELISTS = ["John", "Matthew", "Mark", "Luke"];
+export const isLeapAlexandrian = (year) => ((year % 4) + 4) % 4 === 3;
+// The Julian Day Number of 1 Thout of `year`: the epoch, plus
+// 365 days a year and one for each leap year before it, floor(year / 4).
+export const alexandrianYearStart = (epoch, year) => epoch + 365 * (year - 1) + Math.floor(year / 4);
+export const jdnFromAlexandrian = (epoch, year, month, day) => alexandrianYearStart(epoch, year) + 30 * (month - 1) + day - 1;
+// Year, month (13 for the days over), day and day of the year (0–365)
+// for a Julian Day Number; the year by Reingold and Dershowitz's
+// formula, floor((4n + 1463) / 1461) with n the days since the epoch.
+export function alexandrianFromJDN(epoch, jdn) {
+  const year = Math.floor((4 * (jdn - epoch) + 1463) / 1461);
+  const doy = jdn - alexandrianYearStart(epoch, year);
+  return { year, month: Math.floor(doy / 30) + 1, day: (doy % 30) + 1, doy, leap: isLeapAlexandrian(year) };
+}
