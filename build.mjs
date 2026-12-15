@@ -59,6 +59,9 @@ const CHAPTERS = [
   { file: "coptic.html", roman: "xv", title: "The Coptic Year",
     blurb: "The Egyptian year given a leap day and kept to this day by the Coptic and Ethiopian churches: thirteen months, the four years of the evangelists, and a New Year that slips a day against ours three times in four centuries.",
     returns: "The sixth day over", span: "1,461 days", days: 1461 },
+  { file: "julian-easter.html", roman: "xvi", title: "The Julian Easter",
+    blurb: "Easter as most Eastern churches still reckon it: the same rule on the old calendar and the old Moon, nineteen full moons that never change, and the 532 years in which the dates come round in order.",
+    returns: "The Julian Easters, in order", span: "532 years", days: 532 * 365.25 },
 ];
 
 // The pages built, and the three the masthead names. Chapters count as
@@ -594,6 +597,59 @@ expect(`${pesachSpan.sort()[0]} ${pesachSpan.at(-1)}`, "03-26 04-25", "Passover 
   let xmas = 0;
   for (let y = 1617; y <= 1816; y++) if (g(C.jdnFromAlexandrian(C.COPTIC_EPOCH, y, 4, 29)).slice(5) !== (C.isLeapAlexandrian(y - 1) ? "01-08" : "01-07")) xmas++;
   expect(xmas, 0, "29 Koiak on 7 (or 8) January, 1901-2100");
+}
+
+// The Julian Easter: Wikipedia's worked example for 2026 (Julian 30
+// March, Gregorian 12 April); its table of Julian paschal full moons by
+// golden number; every Julian Easter from 1 to 3000 between 22 March
+// and 25 April (Julian) and on a Sunday; the 532-year period, with no
+// shorter one; and, for 1900-2099, the Eastern Easter never before the
+// Western, never two or three weeks after it, four or five weeks after
+// it in exactly five golden numbers (3, 8, 11, 14, 19), and in those
+// years only because the Western paschal full moon falls before the
+// Julian 21 March. The shares of the same day and a week later within
+// 3 points of Wikipedia's "about 30%" and "about 44%".
+{
+  const g = (jdn) => iso(new Date((jdn - 2440588) * 86400000));
+  const s26 = C.julianEasterSteps(2026);
+  expect(`${s26.month}-${s26.day}`, "3-30", "Julian Easter 2026, Julian date");
+  expect(g(C.julianEaster(2026)), "2026-04-12", "Julian Easter 2026, Gregorian date");
+  expect(g(C.gregorianEaster(2026)), "2026-04-05", "Gregorian Easter 2026 as a JDN");
+  const PFM = "5/4 25/3 13/4 2/4 22/3 10/4 30/3 18/4 7/4 27/3 15/4 4/4 24/3 12/4 1/4 21/3 9/4 29/3 17/4";
+  const pfm = [];
+  for (let gn = 1; gn <= 19; gn++) {
+    const Y = 1900 + (((gn - 1 - (1900 % 19)) % 19) + 19) % 19, j = C.julianFromJDN(C.julianPaschalMoon(Y));
+    pfm.push(`${j.day}/${j.month}`);
+  }
+  expect(pfm.join(" "), PFM, "Julian paschal full moons by golden number");
+  let bad = 0, period = 0;
+  for (let Y = 1; Y <= 3000; Y++) {
+    const s = C.julianEasterSteps(Y), t = C.julianEasterSteps(Y + 532), jdn = C.julianEaster(Y);
+    const md = s.month * 100 + s.day;
+    if (md < 322 || md > 425 || (jdn + 1) % 7 !== 0 || s.month !== t.month || s.day !== t.day) bad++;
+  }
+  expect(bad, 0, "Julian Easters out of range, not on Sunday or not 532-periodic, 1-3000");
+  for (let p = 1; p < 532 && !period; p++) {
+    let ok = true;
+    for (let Y = 1; Y <= 600 && ok; Y++) ok = C.julianEasterSteps(Y).day === C.julianEasterSteps(Y + p).day && C.julianEasterSteps(Y).month === C.julianEasterSteps(Y + p).month;
+    if (ok) period = p;
+  }
+  expect(period, 0, "a Julian Easter period shorter than 532 years");
+  const n = {}, late = new Set();
+  let unexplained = 0;
+  for (let Y = 1900; Y <= 2099; Y++) {
+    const w = (C.julianEaster(Y) - C.gregorianEaster(Y)) / 7;
+    n[w] = (n[w] || 0) + 1;
+    if (w >= 4) {
+      late.add(C.julianEasterSteps(Y).golden);
+      const westPFM = C.julianDayNumber(Y, 3, 21) + C.easterSteps(Y).h; // h is nearly the days from 21 March to the full moon
+      if (!(westPFM < C.jdnFromJulian(Y, 3, 21))) unexplained++;
+    }
+  }
+  expect(Object.keys(n).sort().join(" "), "0 1 4 5", "Eastern Easter gaps in weeks, 1900-2099");
+  expect([...late].sort((a, b) => a - b).join(" "), "3 8 11 14 19", "golden numbers of the late Eastern Easters");
+  expect(unexplained, 0, "late Eastern Easters with the Western full moon after the Julian 21 March");
+  if (Math.abs(n[0] / 2 - 30) > 3 || Math.abs(n[1] / 2 - 44) > 3) problems.push(`Eastern Easter shares: ${n[0] / 2}% same day, ${n[1] / 2}% a week later`);
 }
 
 if (problems.length) {

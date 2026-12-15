@@ -238,3 +238,15 @@ row("coptic", () => {
     `New Year, 1 Thout and 1 Meskerem ${c.year + 1} and ${e.year + 1}: ${when(new Date((next - 2440588) * DAY), { utc: true })}`,
   ];
 });
+row("julian-easter", () => {
+  const Y = now.getFullYear(), jdnNow = Math.floor(todayUTC / DAY) + 2440588;
+  const gapOf = (y) => (C.julianEaster(y) - C.gregorianEaster(y)) / 7;
+  const later = (w) => (w === 0 ? "the same day as the Western" : w === 1 ? "a week after the Western" : `${w} weeks after the Western`);
+  const e0 = C.julianEaster(Y), past = e0 < jdnNow;
+  const y = past ? Y + 1 : Y, e = C.julianEaster(y);
+  const d = (j) => new Date((j - 2440588) * DAY);
+  return [
+    `The Eastern Easter ${Y} ${past ? "was" : "is"} on ${C.fmtDate(d(e0), { utc: true, year: false })}, ${later(gapOf(Y))}`,
+    `Eastern Easter ${y}: ${when(d(e), { utc: true })}, ${later(gapOf(y))}`,
+  ];
+});
