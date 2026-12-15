@@ -1,0 +1,83 @@
+<!--meta {"title": "The Julian Easter", "description": "Easter as most Eastern churches still reckon it: the same rule on the old calendar and the old Moon, nineteen full moons that never change, the 532-year cycle in which the dates come round in order, and why it falls a week or five weeks after the Western Easter. Worked out live in your browser.", "script": "julian-easter.js"} -->
+<p class="kicker">Chapter xvi</p>
+<h1>The Julian Easter</h1>
+<p class="lede">Two Easters, one rule. The Eastern churches find their feast with the same words as the Western ones, but on the calendar and the Moon of the fourth century, and the sky has moved on since.</p>
+
+<div class="prose">
+<p class="dropcap">Easter is the first Sunday after the first full moon on or after 21 March: that is the rule in the <a href="easter.html">Easter chapter</a>, and it is the rule here. The difference lies in what the words mean. The Western churches have read them since 1582 on the Gregorian calendar, with lunar tables corrected century by century. Most Eastern Orthodox churches read them on the Julian calendar, with the Alexandrian tables unchanged: a nineteen-year round of full moons fixed once and never adjusted.<sup><a href="#s1">1</a></sup></p>
+<p>Many of those churches have moved their fixed feasts to the Revised Julian calendar, which keeps step with ours until 2800, but every Eastern Orthodox church still sets Easter by the Julian one, except the Finnish Orthodox Church, which keeps the Gregorian Easter.<sup><a href="#s1">1</a><a href="#s2">,2</a></sup> This page works the Julian Easter out for any year, and sets it beside the Western one.</p>
+</div>
+
+<h2>Both Easters</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Year</th><th>Western</th><th>Eastern</th><th>Eastern, Julian</th><th class="r">Later by</th></tr></thead>
+  <tbody id="both"></tbody>
+</table></div>
+<p class="note" id="both-note"></p>
+
+<h2>Seven sums</h2>
+<div class="prose">
+<p>The Julian reckoning is simpler than the Gregorian, because nothing in it ever changes. Jean Meeus put it in seven lines: three remainders to place the year in the four-year round of leap years, the seven days of the week and the nineteen years of the Moon, one sum for the full moon and one for the Sunday after it.<sup><a href="#s1">1</a><a href="#s3">,3</a></sup> The answer is a Julian date; the last line adds the days by which the Julian calendar runs behind ours.</p>
+</div>
+<div class="controls">
+  <label for="year">Year</label>
+  <input type="number" id="year" min="326" max="9999" step="1">
+  <span id="answer" class="big" aria-live="polite"></span>
+</div>
+<div class="table-wrap"><table class="working">
+  <thead><tr><th></th><th>Rule</th><th class="r">Value</th></tr></thead>
+  <tbody id="steps"></tbody>
+</table></div>
+<p class="note">For the early centuries the sums apply today’s Eastern rule backwards; they do not say which tables any church kept at the time.</p>
+
+<h2>Nineteen full moons</h2>
+<div class="prose">
+<p>Nineteen Julian years hold 235 lunar months almost exactly, the Metonic cycle of the <a href="moon.html">Moon chapter</a>. So the Alexandrian reckoners needed only nineteen paschal full moons, one for each year of the round, the year’s <em>golden number</em>. Each falls eleven days earlier than the one before, or nineteen days later when eleven would take it before 21 March; the one step of twelve, from the nineteenth year back to the first, takes up the slack of the round. The table below is worked out from line <em>d</em> of the sums, and matches Wikipedia’s table of Julian paschal full moons date for date.</p>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Golden number</th><th>Full moon, Julian</th><th>The same day, ours, 1900–2099</th><th>Next year with it</th></tr></thead>
+  <tbody id="moons"></tbody>
+</table></div>
+
+<h2>Five hundred and thirty-two years</h2>
+<div class="prose">
+<p>The full moon comes round in nineteen years. The Sunday after it depends on the weekday of each date, and in the Julian calendar the weekdays come round in twenty-eight years: four years to bring the leap day round, and seven to bring the weekdays round with it. Nineteen and twenty-eight share no factor, so the whole sequence of Julian Easters repeats after 19 × 28 = 532 years, and not before.<sup><a href="#s1">1</a></sup> The page checks this below, year against year.</p>
+<p>Victorius of Aquitaine brought the 532-year table to Rome in 457, and it is often called the Victorian cycle after him. It is sometimes called the Dionysian cycle, after Dionysius Exiguus, whose Easter table began in 532, though he seems not to have known that the Alexandrian reckoning he described had a cycle of that length. Bede, in the seventh century, seems to have been the first to name the 28-year solar cycle within it.<sup><a href="#s1">1</a></sup></p>
+</div>
+<figure>
+  <svg class="chart" id="hist" viewBox="0 0 720 280" role="img" aria-labelledby="hist-cap"></svg>
+  <figcaption id="hist-cap"></figcaption>
+</figure>
+
+<h2>A week, or five</h2>
+<div class="prose">
+<p>The Julian calendar now runs thirteen days behind ours, so the Eastern 21 March is our 3 April. The Alexandrian full moons, meanwhile, fall several days after the real ones, and the Gregorian tables have kept closer. Put the two together and, in our era, the Eastern Easter never comes before the Western. Most years it is a week later or on the same day. In five years of the nineteen, the Western paschal full moon falls in the thirteen days between our 21 March and the Eastern one, and the Eastern reckoning waits for the next full moon, four or five weeks on.<sup><a href="#s1">1</a></sup></p>
+</div>
+<figure>
+  <div class="table-wrap"><svg class="chart wide" id="gaps" viewBox="0 0 720 210" role="img" aria-labelledby="gaps-cap"></svg></div>
+  <figcaption id="gaps-cap"></figcaption>
+</figure>
+<div class="table-wrap"><table>
+  <thead><tr><th>The Eastern Easter is</th><th class="r">Years, 1900–2099</th><th class="r">Share</th><th>Next</th></tr></thead>
+  <tbody id="counts"></tbody>
+</table></div>
+<p class="note" id="counts-note"></p>
+
+<h2>The drift</h2>
+<div class="prose">
+<p>The Julian year of 365¼ days is about eleven minutes longer than the year of the seasons, so the Julian 21 March slides later against the equinox by a day in about 128 years. The nineteen-year round of the Moon is a little long too: 235 lunar months come to about an hour and a half less than nineteen Julian years, and that built up into an error of a day every 310 years or so.<sup><a href="#s1">1</a></sup> The chart measures both from this almanac’s own Sun and Moon. It shows the table’s 21 March against the day of the real March equinox, and the table’s full moons against the mean full moons of the sky, each averaged over a nineteen-year round.</p>
+</div>
+<figure>
+  <div class="table-wrap"><svg class="chart wide" id="drift" viewBox="0 0 720 300" role="img" aria-labelledby="drift-cap"></svg></div>
+  <figcaption id="drift-cap"></figcaption>
+</figure>
+<div class="prose">
+<p id="drift-text"></p>
+</div>
+
+<h2 id="sources">Sources</h2>
+<ol class="note">
+  <li id="s1">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Date_of_Easter">Date of Easter</a>” (CC BY-SA 4.0): the rule; the Julian reckoning still used by most Eastern churches and the Finnish exception; Meeus’s Julian algorithm and its example for 2026 (Julian 30 March, Gregorian 12 April); the table of Julian paschal full moons by golden number; the 532-year cycle, Victorius, Dionysius Exiguus and Bede; the five years in nineteen when the Eastern Easter is weeks later; the Eastern Easter a week later about 44% of the time and on the same day about 30%; the lunar error of a day in 310 years.</li>
+  <li id="s2">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Revised_Julian_calendar">Revised Julian calendar</a>” (CC BY-SA 4.0): the churches that keep it for fixed feasts, its agreement with the Gregorian calendar until 2800, and Easter still set by the Julian calendar.</li>
+  <li id="s3">Jean Meeus, <em>Astronomical Algorithms</em> (1991), p. 69, as quoted in source 1.</li>
+</ol>

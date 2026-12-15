@@ -1222,3 +1222,21 @@ export function alexandrianFromJDN(epoch, jdn) {
   const doy = jdn - alexandrianYearStart(epoch, year);
   return { year, month: Math.floor(doy / 30) + 1, day: (doy % 30) + 1, doy, leap: isLeapAlexandrian(year) };
 }
+
+// ---------- The Julian Easter ----------
+// Easter by the Alexandrian reckoning, in the Julian calendar, as most
+// Eastern churches still keep it: Meeus's algorithm (Astronomical
+// Algorithms, p. 69), with the working. d is the days from 21 March to
+// the paschal full moon, e the days on from it to the Sunday.
+export function julianEasterSteps(Y) {
+  const a = ((Y % 4) + 4) % 4, b = ((Y % 7) + 7) % 7, c = ((Y % 19) + 19) % 19;
+  const d = (19 * c + 15) % 30;
+  const e = (((2 * a + 4 * b - d + 34) % 7) + 7) % 7;
+  const month = Math.floor((d + e + 114) / 31), day = ((d + e + 114) % 31) + 1;
+  return { a, b, c, d, e, month, day, golden: c + 1 };
+}
+// The Julian Day Number of the Julian Easter of year Y, and of its paschal full moon.
+export const julianEaster = (Y) => { const s = julianEasterSteps(Y); return jdnFromJulian(Y, s.month, s.day); };
+export const julianPaschalMoon = (Y) => jdnFromJulian(Y, 3, 21) + julianEasterSteps(Y).d;
+// The Julian Day Number of the Gregorian Easter of year Y.
+export const gregorianEaster = (Y) => { const s = easterSteps(Y); return julianDayNumber(Y, s.month, s.day); };
