@@ -1,0 +1,122 @@
+<!--meta {"title": "The Julian Period", "description": "Scaliger’s 7,980 years: the indiction, the lunar cycle and the solar cycle, the three numbers that fix any year in the period, the old sums that find it, and the count of days astronomers still keep from its first noon in 4713 BC. Worked out live in your browser.", "script": "julian-period.js"} -->
+<p class="kicker">Chapter xvii</p>
+<h1>The Julian Period</h1>
+<p class="lede">Three small wheels of fifteen, nineteen and twenty-eight years, turning together, take 7,980 years to line up again. A scholar of the sixteenth century made a calendar of the whole, and astronomers still count their days from its first noon.</p>
+
+<div class="prose">
+<p class="dropcap">In 1583, a year after the Gregorian reform, the classical scholar Joseph Scaliger proposed a period of 7,980 Julian years. It is the product of three cycles that medieval documents used alongside the Julian calendar: the 15-year <em>indiction</em>, a Roman tax cycle; the 19-year <em>lunar cycle</em> of the <a href="julian-easter.html">Easter tables</a>; and the 28-year <em>solar cycle</em>, after which the weekdays of the Julian calendar repeat. Fifteen, nineteen and twenty-eight share no factor, so the three numbers together come round only after 15 × 19 × 28 = 7,980 years.<sup><a href="#s1">1</a></sup></p>
+<p>Run backwards, all three cycles stood at their first year together in 4713 BC. That is year 1 of the period, chosen to fall before any historical record, and the current period ends with AD 3267.<sup><a href="#s1">1</a></sup> Scaliger did not name it after his father, Julius Caesar Scaliger, as is often said: he wrote that he called it Julian “because it fits the Julian year”.<sup><a href="#s1">1</a></sup></p>
+</div>
+
+<h2>This year’s three numbers</h2>
+<div class="prose">
+<p>Every year of the period has a <em>character</em>: its place in each of the three cycles. A chronicler might give one or two of them for a year without naming the year itself; Scaliger’s point was that the three together name exactly one year in 7,980.<sup><a href="#s1">1</a></sup></p>
+</div>
+<figure>
+  <div class="table-wrap"><svg class="chart wide" id="dials" viewBox="0 0 720 250" role="img" aria-labelledby="dials-cap"></svg></div>
+  <figcaption id="dials-cap"></figcaption>
+</figure>
+<div class="table-wrap"><table class="working">
+  <thead><tr><th>Cycle</th><th>Rule, for the year Y</th><th class="r">This year</th></tr></thead>
+  <tbody id="rules"></tbody>
+</table></div>
+<p class="note">Y is counted astronomically, with 0 for 1 BC and −1 for 2 BC. The indiction here runs with our year from January; in practice it began at various dates, 1 September in the Byzantine Empire and 24 September, 25 December or 1 January in the West.<sup><a href="#s2">2</a></sup></p>
+
+<h2>The three cycles</h2>
+<div class="prose">
+<p>The <strong>indiction</strong> was a reassessment of taxes in the Roman Empire every fifteen years. Constantine made it a way of dating documents across the empire in 312, and in 537 Justinian ordered that every date carry it. “The fourth indiction” came to mean the fourth year of the current cycle; the cycles themselves were never numbered.<sup><a href="#s2">2</a></sup></p>
+<p>The <strong>lunar cycle</strong> is the golden number of the <a href="moon.html">Moon chapter</a>: nineteen Julian years hold 235 lunar months almost exactly, so the Alexandrian full moons repeat on the same dates every nineteen years.</p>
+<p>The <strong>solar cycle</strong> has nothing to do with the Sun’s motion. A Julian year has a leap day every four years and the week has seven days, so the weekdays of the calendar repeat every 4 × 7 = 28 years.<sup><a href="#s3">3</a></sup> In the Gregorian calendar the skipped century leap days break the cycle; the <a href="calendar.html">leap year chapter</a> follows the 400 years it takes instead.</p>
+</div>
+
+<h2>Finding the year</h2>
+<div class="prose">
+<p>Given the three numbers, which year is it? Scaliger worked it out for 1 BC, a year he knew to have solar cycle 9, lunar cycle 1 and indiction 3. The lunar and solar cycles together make the 532-year cycle of the Easter tables, and in that cycle the pair (9, 1) first occurs in year 457. Each further 532 years moves the indiction on by 532 mod 15 = 7; eight cycles, 4,256 years, brought it round to 3. So 1 BC is year 4,256 + 457 = 4,713 of the period.<sup><a href="#s1">1</a></sup></p>
+<p>In 1665 Jacques de Billy published a shorter road in the first year of the <em>Philosophical Transactions</em>: multiply the solar cycle by 4,845, the lunar by 4,200 and the indiction by 6,916, add, and divide by 7,980; the remainder is the year.<sup><a href="#s1">1</a></sup> Choose a year, or type three numbers of your own, and the page works both ways.</p>
+</div>
+<div class="controls">
+  <label for="yr">Year</label>
+  <input type="number" id="yr" min="-4712" max="9999" step="1">
+  <label for="ind">Indiction</label>
+  <input type="number" id="ind" min="1" max="15" step="1">
+  <label for="lun">Lunar</label>
+  <input type="number" id="lun" min="1" max="19" step="1">
+  <label for="sol">Solar</label>
+  <input type="number" id="sol" min="1" max="28" step="1">
+</div>
+<p class="big" id="found" aria-live="polite"></p>
+<h3>Scaliger’s way</h3>
+<p class="note" id="scaliger-note"></p>
+<div class="table-wrap"><table>
+  <thead><tr><th class="r">532s added</th><th class="r">Year of period</th><th>Our year</th><th class="r">Indiction</th></tr></thead>
+  <tbody id="scaliger"></tbody>
+</table></div>
+<h3>De Billy’s way</h3>
+<div class="table-wrap"><table class="working">
+  <thead><tr><th></th><th>Rule</th><th class="r">Value</th></tr></thead>
+  <tbody id="billy"></tbody>
+</table></div>
+<div class="prose">
+<p>Where do de Billy’s numbers come from? Each is a multiple of the other two cycles, so it adds nothing to their remainders, chosen to leave a remainder of exactly 1 in its own cycle. John Collins found them in 1666 by trial, as the table below does again: 7,980 divided by the cycle gives the product of the other two, and the trial multiplies it until the remainder in its own cycle is 1.<sup><a href="#s1">1</a></sup> Gauss, who introduced the notation of remainders in 1801, restated the rule as (6916<i>a</i> + 4200<i>b</i> + 4845<i>c</i>) mod 7980.</p>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Cycle</th><th class="r">Others</th><th class="r">Times</th><th class="r">Product</th><th class="r">Left</th></tr></thead>
+  <tbody id="collins"></tbody>
+</table></div>
+
+<h2>Two at a time</h2>
+<div class="prose">
+<p>Each pair of cycles comes round sooner than all three. The lunar and solar cycles together give the 532 years of the <a href="julian-easter.html">Julian Easter</a>; the others give 285 and 420 years. The table finds, from the rules above, the last and next years in which each pair stood at 1 together.</p>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Cycles</th><th class="r">Together every</th><th>Last began</th><th>Next begins</th></tr></thead>
+  <tbody id="pairs"></tbody>
+</table></div>
+
+<h2>A count of days</h2>
+<div class="prose">
+<p>Scaliger counted years. In 1849 John Herschel, following the chronologist Ludwig Ideler, proposed counting the days of the period, from the noon of 1 January 4713 BC, so that any two dates in any calendar could be compared by a subtraction.<sup><a href="#s1">1</a></sup> The <em>Julian day number</em> of a day is its count; the <em>Julian date</em> of a moment adds the fraction of a day since noon. This almanac works in Julian dates underneath its chapters.</p>
+</div>
+<div class="day" aria-label="The Julian date now">
+  <div class="cell">
+    <h2>Julian date now</h2>
+    <p class="big num" id="jd-now">…</p>
+    <p class="note" id="jd-now-note"></p>
+  </div>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Count, and its start</th><th>Rule</th><th class="r">Now</th></tr></thead>
+  <tbody id="variants"></tbody>
+</table></div>
+<p class="note">The shorter counts drop the leading digits; the Modified Julian Date also moves the start to midnight. Variants from Wikipedia’s table.<sup><a href="#s1">1</a></sup> Lilian and Rata Die count whole days from day 1 and are given for today’s date in Universal Time.</p>
+
+<div class="controls">
+  <label for="date">Date</label>
+  <input type="date" id="date" min="0001-01-01" max="9999-12-31">
+  <label for="jdn">or Julian day</label>
+  <input type="number" id="jdn" min="0" max="5373484" step="1">
+</div>
+<div class="table-wrap"><table>
+  <tbody id="convert"></tbody>
+</table></div>
+
+<h2>Why noon</h2>
+<div class="prose">
+<p>The Julian day begins at noon because the astronomer’s day did when Herschel proposed the count, and had done since Ptolemy, who began his days at noon because the Sun crosses the meridian at the same apparent time every day, unlike sunrise or sunset. A day that starts at noon also keeps a whole night’s observations under one date. When astronomers moved their day to midnight on 1 January 1925 to match the civil day, they left the Julian day where it was.<sup><a href="#s1">1</a></sup> Since 1997 the International Astronomical Union has recommended that Julian dates be given in Terrestrial Time; this page gives Universal Time, which is what your clock keeps.<sup><a href="#s1">1</a></sup></p>
+</div>
+
+<h2>The end of the period</h2>
+<div class="prose">
+<p id="end-text"></p>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th class="r">Julian day</th><th>Our date</th><th class="r">From today</th></tr></thead>
+  <tbody id="rounds"></tbody>
+</table></div>
+
+<h2 id="sources">Sources</h2>
+<ol class="note">
+  <li id="s1">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Julian_day">Julian day</a>” (CC BY-SA 4.0): Scaliger’s period of 1583 as 28 × 19 × 15 years; year 1 in 4713 BC and the next period in AD 3268; the tricyclic character and Scaliger’s working for 1 BC (solar 9, lunar 1, indiction 3; year 457 of the 532-year cycle; eight cycles of 532; JP 4713); de Billy’s rule of 1665, Collins’s derivation of 1666 and Gauss’s restatement; “because it fits the Julian year”; Ideler and Herschel; JD 0 at noon on 1 January 4713 BC, Julian calendar; the reasons for noon and the change of 1925; the IAU’s recommendation of 1997; the table of variants.</li>
+  <li id="s2">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Indiction">Indiction</a>” (CC BY-SA 4.0): the Roman tax cycle; Constantine in 312 and Justinian in 537; the starting dates of the indiction year; the formula (Y + 2) mod 15 + 1.</li>
+  <li id="s3">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Solar_cycle_(calendar)">Solar cycle (calendar)</a>” (CC BY-SA 4.0): the 28-year cycle of the Julian calendar and the formula (Y + 8) mod 28 + 1, with its example for 1500 (25).</li>
+</ol>

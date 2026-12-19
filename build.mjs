@@ -62,6 +62,9 @@ const CHAPTERS = [
   { file: "julian-easter.html", roman: "xvi", title: "The Julian Easter",
     blurb: "Easter as most Eastern churches still reckon it: the same rule on the old calendar and the old Moon, nineteen full moons that never change, and the 532 years in which the dates come round in order.",
     returns: "The Julian Easters, in order", span: "532 years", days: 532 * 365.25 },
+  { file: "julian-period.html", roman: "xvii", title: "The Julian Period",
+    blurb: "Scaliger’s 7,980 years: the indiction, the lunar cycle and the solar cycle, the three numbers that name any year in the period, the old sums that find it, and the count of days astronomers still keep from its first noon.",
+    returns: "Indiction, lunar and solar cycle, all at 1", span: "7,980 years", days: 7980 * 365.25 },
 ];
 
 // The pages built, and the three the masthead names. Chapters count as
@@ -650,6 +653,45 @@ expect(`${pesachSpan.sort()[0]} ${pesachSpan.at(-1)}`, "03-26 04-25", "Passover 
   expect([...late].sort((a, b) => a - b).join(" "), "3 8 11 14 19", "golden numbers of the late Eastern Easters");
   expect(unexplained, 0, "late Eastern Easters with the Western full moon after the Julian 21 March");
   if (Math.abs(n[0] / 2 - 30) > 3 || Math.abs(n[1] / 2 - 44) > 3) problems.push(`Eastern Easter shares: ${n[0] / 2}% same day, ${n[1] / 2}% a week later`);
+}
+
+// The Julian Period: the Astronomical Almanac's 2017 as year 6730 (via
+// Wikipedia); Wikipedia's indictions for 2017 (10) and 2022 (15) and solar
+// cycle for 1500 (25); Scaliger's character of 1 BC (solar 9, lunar 1,
+// indiction 3) and its year, 4713; de Billy's multipliers; every year of
+// the period with a different character, found again by de Billy's rule;
+// JD 0 at noon on 1 January 4713 BC (Julian), 24 November 4714 BC
+// (Gregorian); the next period on 1 January 3268, 2,914,695 days on, with
+// all three cycles at 1; Wikipedia's example JD 2456293.520833 for 00:30
+// UT on 1 January 2013; and the epochs of the MJD, Lilian and Rata Die
+// counts.
+{
+  expect(C.julianPeriodYear(2017), 6730, "Julian Period year of 2017");
+  expect(C.indiction(2017), 10, "indiction of 2017");
+  expect(C.indiction(2022), 15, "indiction of 2022");
+  expect(C.solarCycle(1500), 25, "solar cycle of 1500");
+  const c0 = C.character(0);
+  expect(`${c0.solar} ${c0.lunar} ${c0.indiction}`, "9 1 3", "character of 1 BC");
+  expect(C.yearOfPeriod(3, 1, 9), 4713, "year of the period of 1 BC");
+  expect([15, 19, 28].map((n) => C.billyMultiplier(n).value).join(" "), "6916 4200 4845", "de Billy's multipliers");
+  const seen = new Set();
+  let wrong = 0;
+  for (let Y = -4712; Y <= 3267; Y++) {
+    const ch = C.character(Y);
+    seen.add(`${ch.indiction}-${ch.lunar}-${ch.solar}`);
+    if (C.yearOfPeriod(ch.indiction, ch.lunar, ch.solar) !== C.julianPeriodYear(Y) || C.julianPeriodYear(Y) !== Y + 4713) wrong++;
+  }
+  expect(seen.size, 7980, "distinct characters in the Julian Period");
+  expect(wrong, 0, "years not found again by de Billy's rule");
+  const c1 = C.character(3268), cs = C.character(-4712);
+  expect(`${c1.indiction}${c1.lunar}${c1.solar} ${cs.indiction}${cs.lunar}${cs.solar}`, "111 111", "cycles at 1 in 4713 BC and AD 3268");
+  expect(C.jdnFromJulian(-4712, 1, 1), 0, "JD 0 in the Julian calendar");
+  expect(C.julianDayNumber(-4713, 11, 24), 0, "JD 0 in the Gregorian calendar");
+  expect(C.jdnFromJulian(3268, 1, 1), C.JP_DAYS, "the next period's first day");
+  expect((Date.UTC(2013, 0, 1, 0, 30) / 86400000 + 2440587.5).toFixed(6), "2456293.520833", "Wikipedia's Julian date example");
+  expect(C.julianDayNumber(1858, 11, 17), 2400001, "MJD epoch");
+  expect(C.julianDayNumber(1582, 10, 15), 2299161, "Lilian day 1");
+  expect(C.julianDayNumber(1, 1, 1), 1721426, "Rata Die day 1");
 }
 
 if (problems.length) {
