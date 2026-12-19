@@ -1240,3 +1240,36 @@ export const julianEaster = (Y) => { const s = julianEasterSteps(Y); return jdnF
 export const julianPaschalMoon = (Y) => jdnFromJulian(Y, 3, 21) + julianEasterSteps(Y).d;
 // The Julian Day Number of the Gregorian Easter of year Y.
 export const gregorianEaster = (Y) => { const s = easterSteps(Y); return julianDayNumber(Y, s.month, s.day); };
+
+// ---------- The Julian Period ----------
+// Scaliger's period of 7,980 Julian years (1583): the product of the
+// 15-year indiction, the 19-year lunar cycle and the 28-year solar
+// cycle, all of which stood at year 1 in 4713 BC (astronomical −4712).
+// Y is an astronomical year (0 is 1 BC). Formulas from Wikipedia's
+// "Indiction" and "Solar cycle (calendar)"; the lunar cycle is the
+// golden number.
+const mod = (a, n) => ((a % n) + n) % n;
+export const JP_YEARS = 7980;
+export const JP_DAYS = 7980 * 365.25; // 2,914,695: a whole number of days
+export const indiction = (Y) => mod(Y + 2, 15) + 1;
+export const lunarCycle = (Y) => mod(Y, 19) + 1;
+export const solarCycle = (Y) => mod(Y + 8, 28) + 1;
+export const julianPeriodYear = (Y) => mod(Y + 4712, JP_YEARS) + 1;
+export const character = (Y) => ({ indiction: indiction(Y), lunar: lunarCycle(Y), solar: solarCycle(Y) });
+// The year of the period with a given character: Jacques de Billy's rule
+// (1665) as Gauss wrote it, (6916a + 4200b + 4845c) mod 7980, a the
+// indiction, b the lunar and c the solar cycle; 0 is read as 7,980.
+export function yearOfPeriod(a, b, c) {
+  const n = mod(6916 * a + 4200 * b + 4845 * c, JP_YEARS);
+  return n === 0 ? JP_YEARS : n;
+}
+// The multiplier for one cycle of length n: the least multiple of
+// 7980/n that leaves 1 when divided by n (Collins, 1666).
+export function billyMultiplier(n) {
+  const base = JP_YEARS / n;
+  let k = 1;
+  while ((base * k) % n !== 1) k++;
+  return { base, k, value: base * k };
+}
+// AD or BC for an astronomical year.
+export const eraYear = (Y) => (Y > 0 ? `AD ${Y}` : `${1 - Y} BC`);
