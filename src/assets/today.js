@@ -250,3 +250,11 @@ row("julian-easter", () => {
     `Eastern Easter ${y}: ${when(d(e), { utc: true })}, ${later(gapOf(y))}`,
   ];
 });
+row("julian-period", () => {
+  const Y = now.getFullYear(), ch = C.character(Y), jdn = Math.floor(todayUTC / DAY) + 2440588;
+  const next = Math.ceil((jdn + 1) / 1000) * 1000;
+  return [
+    `${Y} is year ${C.julianPeriodYear(Y).toLocaleString("en")} of the period: indiction ${ch.indiction}, lunar cycle ${ch.lunar}, solar cycle ${ch.solar}; today is Julian day ${jdn.toLocaleString("en")}`,
+    `Julian day ${next.toLocaleString("en")}: ${when(new Date((next - 2440588) * DAY), { utc: true })}`,
+  ];
+});
