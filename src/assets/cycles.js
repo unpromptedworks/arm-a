@@ -1273,3 +1273,32 @@ export function billyMultiplier(n) {
 }
 // AD or BC for an astronomical year.
 export const eraYear = (Y) => (Y > 0 ? `AD ${Y}` : `${1 - Y} BC`);
+
+// ---------- The Revised Julian calendar ----------
+// Milanković's rule (1923): every fourth year is leap, except century
+// years, except those leaving 200 or 600 when divided by 900
+// (Wikipedia, "Revised Julian calendar"). 218 leap days in 900 years.
+export const isLeapRevised = (Y) => Y % 4 === 0 && (Y % 100 !== 0 || mod(Y, 900) === 200 || mod(Y, 900) === 600);
+export const REVISED_CYCLE_DAYS = 900 * 365 + 218; // 328,718
+// Julian Day Number of a Revised Julian date. The count is the Gregorian
+// one with the 400-year term swapped for the 900-year terms, set so that
+// the two calendars agree on 1 March 2000 (they agree 1600–2800).
+const rjRaw = (Y, m, d) => {
+  const a = Math.floor((14 - m) / 12), y = Y + 4800 - a, mm = m + 12 * a - 3, c = y - 4800;
+  return d + Math.floor((153 * mm + 2) / 5) + 365 * y + Math.floor(y / 4) - Math.floor(y / 100)
+    + Math.floor((c - 200) / 900) + Math.floor((c - 600) / 900);
+};
+const RJ_SHIFT = julianDayNumber(2000, 3, 1) - rjRaw(2000, 3, 1);
+export const jdnFromRevised = (Y, m, d) => rjRaw(Y, m, d) + RJ_SHIFT;
+// Revised Julian date (astronomical year) from a Julian Day Number.
+export function revisedFromJDN(jdn) {
+  let year = new Date((jdn - 2440588) * 86400000).getUTCFullYear() + 1;
+  while (jdnFromRevised(year, 1, 1) > jdn) year--;
+  let month = 12;
+  while (jdnFromRevised(year, month, 1) > jdn) month--;
+  return { year, month, day: jdn - jdnFromRevised(year, month, 1) + 1 };
+}
+// Days by which a Revised Julian date runs ahead of the Gregorian date of
+// the same day (positive: the Revised Julian date is later), for the day
+// after the end of February of year Y.
+export const revisedAhead = (Y) => julianDayNumber(Y, 3, 1) - jdnFromRevised(Y, 3, 1);

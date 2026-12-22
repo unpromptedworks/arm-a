@@ -258,3 +258,10 @@ row("julian-period", () => {
     `Julian day ${next.toLocaleString("en")}: ${when(new Date((next - 2440588) * DAY), { utc: true })}`,
   ];
 });
+row("revised-julian", () => {
+  const Y = now.getFullYear(), part = Date.UTC(2800, 1, 29);
+  return [
+    `${Y} is ${C.isLeapRevised(Y) ? "a leap year" : "a common year"}, and today the same date, in the Revised Julian calendar as in ours; the Julian runs ${C.julianLag(Y)} days behind`,
+    `The two part on our 29 February 2800, in ${Math.round((part - todayUTC) / DAY).toLocaleString("en")} days`,
+  ];
+});
