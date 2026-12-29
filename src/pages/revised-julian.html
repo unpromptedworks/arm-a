@@ -1,0 +1,101 @@
+<!--meta {"title": "The Revised Julian Year", "description": "The calendar of 1923 that most Orthodox churches keep for their fixed feasts: Milanković’s rule of 218 leap days in 900 years, a year 24 seconds shorter than ours, and the day in 2800 when it parts from the Gregorian. Worked out live in your browser.", "script": "revised-julian.js"} -->
+<p class="kicker">Chapter xviii</p>
+<h1>The Revised Julian Year</h1>
+<p class="lede">In 1923 an Orthodox conference in Constantinople mended the Julian calendar with a rule of its own. It keeps step with ours, day for day, from 1600 to 2800, and then goes its own way, a day at a time.</p>
+
+<div class="prose">
+<p class="dropcap">By the twentieth century the Julian calendar ran thirteen days behind the Gregorian, and the Orthodox churches kept their feasts by the older one. In May and June of 1923 a conference in Constantinople, called by the Ecumenical Patriarch Meletius IV, met to consider a reform. The Serbian delegation brought a proposal by Maksim Trpković, in which most century years would become common years. It was turned down, because it would have left out the leap day of 2000 and parted from the Gregorian calendar after only 77 years. The Serbian scientist Milutin Milanković offered a small change to it, moving the leap centuries, and his version was adopted.<sup><a href="#s1">1</a></sup></p>
+<p>The conference decided that the coming 1 October should be called 14 October, dropping thirteen days and bringing its dates level with ours. The new calendar was taken up in March 1924 in Constantinople, Greece and Cyprus, and by other churches over the next century.<sup><a href="#s1">1</a></sup> No country has made it its civil calendar.<sup><a href="#s1">1</a></sup> This page works out where it agrees with ours, where it does not, and why.</p>
+</div>
+
+<h2>Today</h2>
+<div class="table-wrap"><table><tbody id="today"></tbody></table></div>
+<p class="note" id="today-note"></p>
+
+<h2>The rule</h2>
+<div class="prose">
+<p>All three calendars begin alike: every year that divides by four is a leap year. The Julian calendar stops there. The Gregorian makes century years common, except those that divide by 400. Milanković’s rule also makes century years common, except those that leave 200 or 600 when divided by 900.<sup><a href="#s1">1</a></sup></p>
+<p>So 2000 and 2400 are leap years in both new calendars. They share every leap year from 1601 to 2799 (1600 itself is leap only in ours, but its 29 February falls before the agreement begins), and the dates of the two agree from 1 March 1600 to 28 February 2800.<sup><a href="#s1">1</a></sup> The table marks in red the century years where they disagree.</p>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Year</th><th>÷ 400 leaves</th><th>÷ 900 leaves</th><th>Julian</th><th>Gregorian</th><th>Revised Julian</th></tr></thead>
+  <tbody id="centuries"></tbody>
+</table></div>
+<div class="controls">
+  <label for="yr">Any year</label>
+  <input type="number" id="yr" min="1" max="99999" step="1">
+</div>
+<p id="yr-out"></p>
+
+<h2>Where they part</h2>
+<div class="prose">
+<p>The first disagreement is in 2800. Ours has a 29 February that year; the Revised Julian calendar does not. The day after 28 February 2800 is 29 February in ours and 1 March in the Revised Julian, which stays a day ahead for a century, until 2900. That year it keeps a leap day ours leaves out, and on 1 March 2900 the two agree again.<sup><a href="#s1">1</a></sup></p>
+<p>Such partings come and go, and on average the Revised Julian calendar pulls ahead of ours by one day in 3,600 years.<sup><a href="#s1">1</a></sup> That is exact: 3,600 years hold nine Gregorian cycles of 97 leap days, 873 in all, and four Revised Julian cycles of 218, which is 872.</p>
+</div>
+<figure>
+  <div class="table-wrap"><svg class="chart wide" id="part" viewBox="0 0 720 250" role="img" aria-labelledby="part-cap"></svg></div>
+  <figcaption id="part-cap"></figcaption>
+</figure>
+<div class="table-wrap"><table>
+  <thead><tr><th>From 1 March</th><th>Leap day kept only by</th><th>The Revised Julian date is then</th></tr></thead>
+  <tbody id="steps"></tbody>
+</table></div>
+<p class="note">Each row is a century year in which one calendar has a 29 February and the other has not, from 1600 to 6000; the offset holds from 1 March of that year until the next change.</p>
+
+<h2>How long a year</h2>
+<div class="prose">
+<p>A leap rule sets the average length of a calendar’s year. Milanković’s is 365 days and 218/900, which is 365.242222… days, or exactly 365 days 5 hours 48 minutes 48 seconds: 24 seconds shorter than the Gregorian average of 365.2425 days.<sup><a href="#s1">1</a></sup> When it was set, that was within two seconds of the mean tropical year.<sup><a href="#s1">1</a></sup></p>
+<p>But a calendar that wants to hold the March equinox still, as Easter does, has to match a slightly different year: the time from one March equinox to the next. That year is now about 12 seconds longer than the mean tropical year, and measured against it the two new calendars are nearly equally good, one a little short and the other a little long.<sup><a href="#s1">1</a><a href="#s2">,2</a></sup> The table works it out. Both reference years change slowly, and the day itself is lengthening, so the last column is a rate for now, not a forecast.</p>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Year</th><th>Leap days</th><th>Days</th><th>Length</th><th class="r">s vs. tropical</th><th class="r">s vs. equinox</th><th class="r">Years to drift a day</th></tr></thead>
+  <tbody id="lengths"></tbody>
+</table></div>
+<p class="note">Seconds are per year, against the mean tropical year (365.2421897 days on 1 January 2000) and the interval between March equinoxes in 2000 (365.242374 days); the last column is how long the calendar takes to drift a day against the March equinox at that rate.<sup><a href="#s2">2</a></sup> Wikipedia judges the Revised Julian calendar’s long-term drift against the equinox satisfactory until about AD 4400, with a medium-term wobble of about two days.<sup><a href="#s1">1</a></sup></p>
+
+<h2>The cycle and the week</h2>
+<div class="prose">
+<p>The Gregorian calendar repeats exactly after 400 years: 146,097 days, which happens to be a whole number of weeks, so the weekdays repeat with the dates. Milanković’s 900 years are not a whole number of weeks, and the Revised Julian calendar has to run seven of its cycles, 6,300 years, before every date falls on the same weekday again.<sup><a href="#s1">1</a></sup></p>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th class="r">Revised Julian</th><th class="r">Gregorian</th></tr></thead>
+  <tbody id="cycle"></tbody>
+</table></div>
+<p class="note" id="cycle-check"></p>
+
+<h2>Who keeps it</h2>
+<div class="prose">
+<p>As of 2025, eleven churches had adopted the Revised Julian calendar: the Ecumenical Patriarchate, the patriarchates of Alexandria and Antioch, the Romanian, Bulgarian and Albanian churches, the churches of Greece and Cyprus, the Orthodox Church of the Czech Lands and Slovakia, the Orthodox Church in America (except its diocese of Sitka and Alaska) and the Orthodox Church of Ukraine. The Russian, Serbian, Georgian and Jerusalem patriarchates, Mount Athos and others keep the Julian calendar. The change broke no communion between the churches, but it caused disputes within some of them, and out of those came the Old Calendarist movement.<sup><a href="#s1">1</a></sup></p>
+<p>Under it Christmas, 25 December, falls on our 25 December, where the Julian churches keep it on our 7 January. Easter is another matter. The conference proposed reckoning it from the true full moon, as seen on the meridian of the Church of the Holy Sepulchre in Jerusalem, but that rule was never put into use: all Eastern Orthodox churches except the Finnish still date Easter by the Julian calendar, as in the <a href="julian-easter.html">Julian Easter chapter</a>; the Finnish church uses the Western date.<sup><a href="#s1">1</a></sup> So a church on the Revised Julian calendar keeps its fixed feasts with the West and its Easter with the East.</p>
+</div>
+<table>
+  <thead><tr><th>Adopted</th><th>By</th></tr></thead>
+  <tbody>
+    <tr><td>10/23 March 1924</td><td>Constantinople, Cyprus, Greece</td></tr>
+    <tr><td>1/14 October 1924</td><td>Romania; Poland, which later went back</td></tr>
+    <tr><td>1/14 October 1928</td><td>Alexandria, Antioch</td></tr>
+    <tr><td>12 April 1937</td><td>Albania</td></tr>
+    <tr><td>20 December 1968</td><td>Bulgaria</td></tr>
+    <tr><td>1 September 2023</td><td>Ukraine</td></tr>
+  </tbody>
+</table>
+<p class="note">Dates as Wikipedia gives them; a pair is the same day, Julian then Gregorian.<sup><a href="#s1">1</a></sup></p>
+
+<h2>Any date</h2>
+<div class="controls">
+  <label for="date">A Gregorian date</label>
+  <input type="date" id="date" min="0001-01-01" max="9999-12-31">
+</div>
+<div class="table-wrap"><table class="working"><tbody id="working"></tbody></table></div>
+<p class="note">Before 1600 the Revised Julian calendar is reckoned backwards by its rule, as nobody used it; 1500, for instance, is a leap year in it but not in ours.</p>
+
+<h2>The working</h2>
+<div class="prose">
+<p>The page counts days as Julian Day Numbers, like the rest of this almanac. The Revised Julian count is the usual Gregorian formula with its 400-year term replaced by two 900-year terms, one for the centuries that leave 200 and one for those that leave 600, and set to agree with ours on 1 March 2000. The build checks that the two calendars agree on every day from 1 March 1600 to 28 February 2800 and on 1 March 2900, that our 29 February 2800 is the Revised Julian 1 March, that every day from AD 1 to 9999 converts and converts back, that 900 years hold 218 leap days and 328,718 days, and that the drift against ours is exactly one day in 3,600 years.</p>
+</div>
+
+<h2 id="sources">Sources</h2>
+<ol class="note">
+  <li id="s1">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Revised_Julian_calendar">Revised Julian calendar</a>” (CC BY-SA 4.0): the conference of 1923, Trpković’s and Milanković’s proposals, the thirteen days dropped, the leap rule, the mean year of 365 days 5 hours 48 minutes 48 seconds, agreement with the Gregorian from 1 March 1600 to 28 February 2800 and the parting and meeting in 2800 and 2900, a day in 3,600 years, the 6,300-year weekday cycle, the tropical and equinox years, the drift until 4400 and the two-day wobble, the churches and their dates of adoption, and Easter.</li>
+  <li id="s2">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Tropical_year">Tropical year</a>” (CC BY-SA 4.0): the mean tropical year of 365.2421897 days on 1 January 2000 and the interval of 365.242374 days between March equinoxes in 2000.</li>
+</ol>

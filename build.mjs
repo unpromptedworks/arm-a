@@ -65,6 +65,9 @@ const CHAPTERS = [
   { file: "julian-period.html", roman: "xvii", title: "The Julian Period",
     blurb: "Scaliger’s 7,980 years: the indiction, the lunar cycle and the solar cycle, the three numbers that name any year in the period, the old sums that find it, and the count of days astronomers still keep from its first noon.",
     returns: "Indiction, lunar and solar cycle, all at 1", span: "7,980 years", days: 7980 * 365.25 },
+  { file: "revised-julian.html", roman: "xviii", title: "The Revised Julian Year",
+    blurb: "The Orthodox reform of 1923: a leap rule of 218 days in 900 years, a year 24 seconds shorter than ours, the same dates as ours from 1600 to 2800, and the 6,300 years before its weekdays come round.",
+    returns: "The Revised Julian calendar, exactly", span: "6,300 years", days: 7 * 328718 },
 ];
 
 // The pages built, and the three the masthead names. Chapters count as
@@ -692,6 +695,40 @@ expect(`${pesachSpan.sort()[0]} ${pesachSpan.at(-1)}`, "03-26 04-25", "Passover 
   expect(C.julianDayNumber(1858, 11, 17), 2400001, "MJD epoch");
   expect(C.julianDayNumber(1582, 10, 15), 2299161, "Lilian day 1");
   expect(C.julianDayNumber(1, 1, 1), 1721426, "Rata Die day 1");
+}
+
+// The Revised Julian calendar (Wikipedia): 2000 and 2400 leap, 2800 not,
+// 2900 leap; the same dates as ours from 1 March 1600 to 28 February 2800;
+// our 29 February 2800 is its 1 March, and both have 1 March 2900; every
+// day from AD 1 to 9999 converts and converts back; 218 leap days and
+// 328,718 days in 900 years; a day of drift in exactly 3,600 years; and
+// weekdays that repeat after 6,300 years and no fewer multiple of 900.
+{
+  expect([2000, 2400, 2800, 2900, 1500, 1600].map((Y) => +C.isLeapRevised(Y)).join(""), "110110", "Revised Julian leap years 2000 2400 2800 2900 1500 1600");
+  let off = 0;
+  for (let j = C.julianDayNumber(1600, 3, 1); j <= C.julianDayNumber(2800, 2, 28); j++) {
+    const r = C.revisedFromJDN(j), d = new Date((j - 2440588) * 86400000);
+    if (r.year !== d.getUTCFullYear() || r.month !== d.getUTCMonth() + 1 || r.day !== d.getUTCDate()) off++;
+  }
+  expect(off, 0, "days 1600-2800 where the Revised Julian date differs from ours");
+  const p = C.revisedFromJDN(C.julianDayNumber(2800, 2, 29));
+  expect(`${p.month}-${p.day}`, "3-1", "Revised Julian date of our 29 February 2800");
+  expect(C.jdnFromRevised(2900, 3, 1), C.julianDayNumber(2900, 3, 1), "1 March 2900 in both");
+  let bad = 0;
+  for (let j = C.julianDayNumber(1, 1, 1); j <= C.julianDayNumber(9999, 12, 31); j++) {
+    const r = C.revisedFromJDN(j);
+    if (C.jdnFromRevised(r.year, r.month, r.day) !== j || r.day < 1 || r.day > 31) bad++;
+  }
+  expect(bad, 0, "Revised Julian round trips AD 1-9999");
+  let leap = 0;
+  for (let Y = 2000; Y < 2900; Y++) leap += C.isLeapRevised(Y);
+  expect(leap, 218, "Revised Julian leap years in 900");
+  expect(C.jdnFromRevised(2900, 1, 1) - C.jdnFromRevised(2000, 1, 1), C.REVISED_CYCLE_DAYS, "days in 900 Revised Julian years");
+  expect(C.REVISED_CYCLE_DAYS, 328718, "Revised Julian cycle");
+  expect(C.revisedAhead(1600 + 3600 * 5) - C.revisedAhead(1600), 5, "Revised Julian drift over 18,000 years");
+  let w = 900;
+  while ((w / 900 * C.REVISED_CYCLE_DAYS) % 7) w += 900;
+  expect(w, 6300, "Revised Julian weekday cycle");
 }
 
 if (problems.length) {
