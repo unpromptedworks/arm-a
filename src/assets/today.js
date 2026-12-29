@@ -1,4 +1,5 @@
 import * as C from "./cycles.js";
+import { STATIONS } from "./tide-stations.js";
 
 const now = new Date();
 const $ = (id) => document.getElementById(id);
@@ -263,5 +264,18 @@ row("revised-julian", () => {
   return [
     `${Y} is ${C.isLeapRevised(Y) ? "a leap year" : "a common year"}, and today the same date, in the Revised Julian calendar as in ours; the Julian runs ${C.julianLag(Y)} days behind`,
     `The two part on our 29 February 2800, in ${Math.round((part - todayUTC) / DAY).toLocaleString("en")} days`,
+  ];
+});
+row("tides", () => {
+  let st = STATIONS[0];
+  try { st = STATIONS.find((x) => x.id === localStorage.getItem("tide-station")) || st; } catch (_) { /* storage unavailable */ }
+  const zone = { EST: "America/New_York", CST: "America/Chicago", PST: "America/Los_Angeles", HAST: "Pacific/Honolulu" }[st.tz] || "UTC";
+  const h = C.tideHeight(st.c, now), up = C.tideHeight(st.c, new Date(now.getTime() + 300000)) > h;
+  const hw = C.tideExtremes(st.c, now, new Date(now.getTime() + DAY)).find((e) => e.high);
+  const t = hw.date.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit", timeZone: zone });
+  const mins = Math.round((hw.date - now) / 60000);
+  return [
+    `At ${st.name}, ${h < 0 ? "−" : ""}${Math.abs(h).toFixed(2)} m against mean sea level and ${up ? "rising" : "falling"}`,
+    `High water there at ${t} local time, ${mins < 60 ? `in ${plural(mins, "minute")}` : `in ${Math.floor(mins / 60)} h ${mins % 60} min`}, ${hw.height < 0 ? "−" : ""}${Math.abs(hw.height).toFixed(2)} m`,
   ];
 });

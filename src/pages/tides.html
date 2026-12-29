@@ -1,0 +1,84 @@
+<!--meta {"title": "The Tide", "description": "Why the sea rises and falls twice in a lunar day of 24 hours 50 minutes: the harmonic constituents that make a tide, the fortnight of springs and neaps, the daily tides that follow the Moon’s declination, and the 18.6-year swell. Tide tables for six harbours, worked out live in your browser.", "script": "tides.js"} -->
+<p class="kicker">Chapter xix</p>
+<h1>The Tide</h1>
+<p class="lede">The sea comes in and goes out a little under twice a day, keeping time with the Moon rather than the Sun. Any tide table is a sum of waves, each with a period set by the sky and a size and delay set by the harbour. Add up three dozen of them and you have next week’s tides.</p>
+
+<div class="prose">
+<p class="dropcap">The Moon goes round the Earth in the same direction as the Earth turns, so it comes back to the same place in the sky after about 24 hours and 50 minutes, not 24. The Moon’s pull, a little stronger on the near side of the Earth than at its centre and a little weaker on the far side, heaps the water towards two bulges, and a coast turning under them meets high water about twice in that lunar day.<sup><a href="#s1">1</a><a href="#s2">,2</a></sup> That is the tide’s largest part nearly everywhere, the principal lunar semidiurnal tide, called M2: its period is <span id="m2">…</span> hours, <span id="m2hm">…</span>, half of a lunar day of <span id="lday">…</span>.<sup><a href="#s1">1</a></sup></p>
+<p>The real ocean does not stand in two bulges. Continents block it, and the tide runs round each ocean basin as a wave, so high water reaches neighbouring harbours at different hours and with different heights.<sup><a href="#s1">1</a></sup> But the rhythm is still the sky’s. That is what makes tides predictable: measure a harbour’s tide for long enough, find how big each rhythm is there and how late it arrives, and the sum can be run forward for years.<sup><a href="#s1">1</a><a href="#s3">,3</a></sup></p>
+</div>
+
+<h2>The next three days</h2>
+<div class="controls" id="stations" aria-label="Tide station"></div>
+<figure>
+  <div class="table-wrap"><svg class="chart wide" id="curve" viewBox="0 0 720 260" role="img" aria-labelledby="curve-cap"></svg></div>
+  <figcaption id="curve-cap">Working out the tide…</figcaption>
+</figure>
+<div class="table-wrap"><table>
+  <thead><tr><th>At <span id="where">…</span></th><th>Day</th><th>Local time</th><th class="r">Height</th></tr></thead>
+  <tbody id="next"></tbody>
+</table></div>
+<p class="note">Heights are above or below mean sea level, the datum NOAA gives its harmonic constants for, not the chart datum of a printed tide table. They are the astronomical tide only: wind, pressure and river flow can move the real water by tens of centimetres.<sup><a href="#s3">3</a></sup> The page’s method reproduces NOAA’s own predictions for March 2027 at all six harbours, and the build checks it (see the sources).</p>
+
+<h2>Three dozen waves</h2>
+<div class="prose">
+<p>Each rhythm in the tide is a <em>constituent</em>, a cosine wave of fixed speed. The speeds come from the motions of the Sun and Moon: the Earth’s turning, the Moon’s month, the year, the slow turn of the Moon’s perigee. M2 is the Moon’s half-daily wave; S2 is the Sun’s, exactly twelve hours. Because the Moon’s orbit is an oval and is tilted, its pull is not one steady wave but several close together: N2 for its changing distance, K1 and O1 for its height above or below the equator.<sup><a href="#s2">2</a></sup> A harbour’s two numbers for each are its amplitude, in metres, and its phase lag, in degrees: how far the wave arrives behind the sky’s own timing.<sup><a href="#s3">3</a></sup></p>
+<p>NOAA publishes 37 such pairs for each of its harbours, worked out from years of gauge readings.<sup><a href="#s3">3</a></sup> The page adds them up, with two small corrections to each lunar wave, a factor <em>f</em> and an angle <em>u</em>, which follow the 18.6-year turn of the Moon’s orbit described below.<sup><a href="#s4">4</a></sup> The twelve largest at <span id="where2">…</span>:</p>
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Name</th><th>What it is</th><th class="r">Period</th><th class="r">Amplitude (m)</th><th class="r">Phase lag</th><th class="r"><em>f</em> now</th></tr></thead>
+  <tbody id="cons"></tbody>
+</table></div>
+<p class="note" id="cons-note"></p>
+<div class="prose">
+<p>William Thomson, later Lord Kelvin, led the first systematic harmonic analysis of tide records from 1867,<sup><a href="#s1">1</a></sup> and in 1872–73 had a machine built to do the adding: a chain running over and under a row of pulleys, each pulley moved up and down by a crank turning at one constituent’s speed, so that the chain’s free end traced the tide. Later machines took more constituents, and some stayed in use until the 1960s and 1970s.<sup><a href="#s5">5</a></sup> Here are the cranks, five of them, and the curve they draw.</p>
+</div>
+<figure>
+  <div class="table-wrap"><svg class="chart wide" id="machine" viewBox="0 0 720 360" role="img" aria-labelledby="machine-cap"></svg></div>
+  <figcaption id="machine-cap">Turning the cranks…</figcaption>
+</figure>
+
+<h2>Springs and neaps</h2>
+<div class="prose">
+<p>The Sun’s half-daily wave runs at 30° an hour and the Moon’s at a little under 29, so the two fall into step and out again. When they are in step, at new and full moon, their bulges add and the range is largest: spring tides. A week later, with the Moon at a quarter, the Sun’s tide partly cancels the Moon’s, and the range is smallest: neap tides, from an Old English word meaning “without the power”.<sup><a href="#s1">1</a></sup> One beat of M2 against S2 takes 360° ÷ (30 − 28.984) = <span id="sn">…</span> days, half a synodic month.<sup><a href="#s2">2</a></sup> The ocean takes time to answer, and in many harbours the largest range comes a day or more after the new or full moon; the chart below shows where it falls in each.</p>
+<p>A second beat shapes the daily tides. K1 and O1 fall into and out of step every <span id="trop">…</span> days, half a tropical month: the beat follows the Moon as it swings north and south of the equator and back.<sup><a href="#s2">2</a></sup> Where the daily waves are large, as at Pensacola, whose half-daily waves are small, the range follows the Moon’s declination, not its phase. A third, M2 against N2, comes every <span id="anom">…</span> days, the anomalistic month, from perigee to perigee: when a spring tide meets the Moon at perigee, the range is larger still (<a href="perigee.html">chapter xii</a>).<sup><a href="#s1">1</a></sup> The chart shows sixty days of range at <span id="where3">…</span>; switch harbours above to compare.</p>
+</div>
+<figure>
+  <div class="table-wrap"><svg class="chart wide" id="springs" viewBox="0 0 720 290" role="img" aria-labelledby="springs-cap"></svg></div>
+  <figcaption id="springs-cap">Measuring the ranges…</figcaption>
+</figure>
+<div class="table-wrap"><table>
+  <tbody>
+    <tr><td>Beat of M2 and S2: springs to springs</td><td class="r num"><span id="sn2">…</span> days</td></tr>
+    <tr><td>Largest range in the coming fortnight</td><td class="r num" id="sp-big">…</td></tr>
+    <tr><td>Smallest range in the coming fortnight</td><td class="r num" id="sp-small">…</td></tr>
+    <tr><td>Daily against half-daily, (K1 + O1) ÷ (M2 + S2)</td><td class="r num" id="ff">…</td></tr>
+  </tbody>
+</table></div>
+<p class="note">The last row compares the sizes of the two largest daily waves with the two largest half-daily ones. Where it is small the two tides of a day are nearly equal; where it is large the half-daily tides are lost and there may be one high water a day, as at Pensacola. Between, the two highs of a day differ, as on the American west coast.<sup><a href="#s1">1</a></sup></p>
+
+<h2>The nineteen-year swell</h2>
+<div class="prose">
+<p>The plane of the Moon’s orbit turns round once in 18.6 years, the cycle of <a href="standstill.html">chapter xi</a>. When the Moon’s path swings farthest from the equator, at a major standstill, its daily waves grow and its half-daily ones shrink; at a minor standstill the reverse. Tide predictors carry this in the node factors: each lunar constituent’s amplitude is multiplied by <em>f</em>, and its phase moved by <em>u</em>, both worked out from the longitude of the Moon’s node.<sup><a href="#s4">4</a></sup> Today they stand at <span id="f-now">…</span>.</p>
+<p>The cycle is the reason harbour datums are set from nineteen years of readings: nineteen years hold the 18.6-year nodal cycle, and the Sun, Moon and Earth come back to nearly the same places in the Metonic cycle of <a href="moon.html">chapter i</a>.<sup><a href="#s1">1</a></sup></p>
+</div>
+<figure>
+  <div class="table-wrap"><svg class="chart wide" id="nodal" viewBox="0 0 720 260" role="img" aria-labelledby="nodal-cap"></svg></div>
+  <figcaption id="nodal-cap">Turning the node…</figcaption>
+</figure>
+
+<h2>How the page reckons</h2>
+<div class="prose">
+<p>For each constituent the height is <em>f</em> × amplitude × cos(<em>V</em> + <em>u</em> − phase lag), summed over all of them. <em>V</em> is the constituent’s angle in the sky, a whole-number mix of six angles: the hour angle of the mean Sun, the mean longitudes of the Moon and the Sun, the Moon’s perigee, the Moon’s node, and the Sun’s perigee. The mean longitudes are Meeus’s.<sup><a href="#s6">6</a></sup> The mixes, and the formulas for <em>f</em> and <em>u</em> from the tilt of the Moon’s orbit, follow Schureman’s manual of 1958, the U.S. Coast and Geodetic Survey’s standard work.<sup><a href="#s4">4</a></sup> High and low waters are found by sampling every six minutes and narrowing each turn down to a few seconds.</p>
+<p>One constituent is simplified. M1, the smallest of the daily lunar waves, has node corrections of its own that depend on the perigee; the page gives it O1’s instead, with a phase checked against NOAA’s predictions. Its amplitude is at most a few centimetres at these harbours.</p>
+</div>
+
+<h2 id="sources">Sources</h2>
+<ol class="note">
+  <li id="s1">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Tide">Tide</a>”: the lunar day of about 24 hours 50 minutes, M2 as the largest constituent, semidiurnal, diurnal and mixed tides, springs and neaps and the word “neap”, perigean spring tides, the lag of springs after the syzygies, harmonic analysis, and the nineteen-year epoch.</li>
+  <li id="s2">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Theory_of_tides">Theory of tides</a>”: the equilibrium tide, the table of constituents and their periods (M2 12.4206012 hours; the M2–S2 beat 14.765294442 days; the K1–O1 beat 13.660830779 days), and Doodson’s harmonic development of 1921.</li>
+  <li id="s3">National Oceanic and Atmospheric Administration (NOAA), Center for Operational Oceanographic Products and Services, <a href="https://tidesandcurrents.noaa.gov/">Tides &amp; Currents</a>: the harmonic constants (amplitude and Greenwich phase lag of 37 constituents) for The Battery, New York (8518750), Boston (8443970), San Francisco (9414290), Seattle (9447130), Pensacola (8729840) and Honolulu (1612340), taken from its metadata service on 29 December 2026 and kept on this site; and its predicted high and low waters for 1–14 March 2027 at the same six, used only to test the page. Works of the U.S. government, in the public domain. The build checks every one of those 300-odd high and low waters: times within 6 minutes (16 at Pensacola, whose turns are slow and flat), heights within 5 cm.</li>
+  <li id="s4">Paul Schureman, <em>Manual of Harmonic Analysis and Prediction of Tides</em>, U.S. Coast and Geodetic Survey Special Publication 98, revised 1958 (a U.S. government work, in the public domain): the equilibrium arguments of the constituents and the node factors and corrections, from the inclination of the Moon’s orbit to the equator.</li>
+  <li id="s5">Wikipedia, “<a href="https://en.wikipedia.org/wiki/Tide-predicting_machine">Tide-predicting machine</a>”: Thomson’s machine of 1872–73, the pulleys and chain, and the machines’ use into the 1960s and 1970s.</li>
+  <li id="s6">Jean Meeus, <em>Astronomical Algorithms</em>, 2nd ed., 1998, chs. 25 and 47: the mean longitudes of the Sun, the Moon, its perigee and node. New and full moons are from ch. 49, as in chapter i.</li>
+</ol>

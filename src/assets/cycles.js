@@ -1302,3 +1302,160 @@ export function revisedFromJDN(jdn) {
 // the same day (positive: the Revised Julian date is later), for the day
 // after the end of February of year Y.
 export const revisedAhead = (Y) => julianDayNumber(Y, 3, 1) - jdnFromRevised(Y, 3, 1);
+
+// ---------- Tides ----------
+// Harmonic prediction in the manner of Schureman (U.S. Coast and Geodetic
+// Survey, Special Publication 98, 1958) and the NOAA practice that follows
+// it: the height is a sum of cosines, one per constituent,
+//   h(t) = Σ f·A·cos(V + u − G),
+// where A and G are a station's amplitude and Greenwich phase lag, V is
+// the constituent's equilibrium argument built from the astronomical
+// arguments below, and f and u are the node factor and node correction
+// that follow the Moon's 18.61-year nodal cycle.
+const rad = Math.PI / 180;
+const mod360 = (x) => ((x % 360) + 360) % 360;
+// Mean longitudes in degrees at time t (Meeus ch. 47 and 25, truncated).
+export function tideArguments(date) {
+  const jd = date.getTime() / 86400000 + 2440587.5;
+  const T = (jd - 2451545.0) / 36525;
+  const hoursUT = ((date.getTime() / 3600000) % 24 + 24) % 24;
+  return {
+    T: mod360(15 * hoursUT + 180),               // hour angle of the mean Sun
+    s: mod360(218.3164477 + 481267.88123421 * T), // Moon
+    h: mod360(280.46646 + 36000.76983 * T),       // Sun
+    p: mod360(83.3532465 + 4069.0137287 * T),     // lunar perigee
+    N: mod360(125.04452 - 1934.136261 * T),       // Moon's ascending node
+    p1: mod360(282.93735 + 1.71946 * T),          // solar perigee
+  };
+}
+// Schureman's auxiliary angles of the Moon's orbit (his §§ 73–79, 200–230).
+export function tideNodal(N) {
+  const w = 23.4523 * rad, i = 5.145 * rad;
+  let n = mod360(N); if (n > 180) n -= 360;
+  const hn = (n * rad) / 2;
+  const a = 2 * Math.atan(Math.cos((w - i) / 2) / Math.cos((w + i) / 2) * Math.tan(hn)); // N − ξ + ν
+  const b = 2 * Math.atan(Math.sin((w - i) / 2) / Math.sin((w + i) / 2) * Math.tan(hn)); // N − ξ − ν
+  const nu = (a - b) / 2, xi = n * rad - (a + b) / 2;
+  const I = Math.acos(Math.cos(w) * Math.cos(i) - Math.sin(w) * Math.sin(i) * Math.cos(n * rad));
+  const nup = Math.atan2(Math.sin(2 * I) * Math.sin(nu), Math.sin(2 * I) * Math.cos(nu) + 0.3347);
+  const nupp2 = Math.atan2(Math.sin(I) ** 2 * Math.sin(2 * nu), Math.sin(I) ** 2 * Math.cos(2 * nu) + 0.0727);
+  return { I, nu, xi, nup, nupp2 };
+}
+// Node factors f and corrections u (degrees) of the basic types.
+function nodeTerms(a, nod) {
+  const { I, nu, xi, nup, nupp2 } = nod;
+  const c2 = Math.cos(I / 2) ** 2, s1 = Math.sin(I);
+  const M2 = { f: c2 ** 2 / 0.9154, u: (2 * xi - 2 * nu) / rad };
+  const O1 = { f: s1 * c2 / 0.3800, u: (2 * xi - nu) / rad };
+  const K1 = { f: Math.sqrt(0.8965 * Math.sin(2 * I) ** 2 + 0.6001 * Math.sin(2 * I) * Math.cos(nu) + 0.1006), u: -nup / rad };
+  const K2 = { f: Math.sqrt(19.0444 * s1 ** 4 + 2.7702 * s1 ** 2 * Math.cos(2 * nu) + 0.0981), u: -nupp2 / rad };
+  const J1 = { f: Math.sin(2 * I) / 0.7214, u: -nu / rad };
+  const OO1 = { f: s1 * Math.sin(I / 2) ** 2 / 0.0164, u: (-2 * xi - nu) / rad };
+  const Mm = { f: (2 / 3 - s1 ** 2) / 0.5021, u: 0 };
+  const Mf = { f: s1 ** 2 / 0.1578, u: -2 * xi / rad };
+  // L2 (Schureman eqs. 213–215): P = p − ξ.
+  const P = (a.p * rad) - xi, t2 = Math.tan(I / 2) ** 2;
+  const Ra = 1 / Math.sqrt(1 - 12 * t2 * Math.cos(2 * P) + 36 * t2 * t2);
+  const R = Math.atan2(Math.sin(2 * P), 1 / (6 * t2) - Math.cos(2 * P));
+  const L2 = { f: M2.f / Ra, u: M2.u - R / rad };
+  return { M2, O1, K1, K2, J1, OO1, Mm, Mf, L2, one: { f: 1, u: 0 } };
+}
+// Each constituent: coefficients of [T, s, h, p, p1], a constant, and its
+// node type (or a combination of M2, K1, S2 for compound tides).
+const TIDE_CONSTITUENTS = {
+  M2: [[2, -2, 2, 0, 0], 0, "M2"], S2: [[2, 0, 0, 0, 0], 0, "one"],
+  N2: [[2, -3, 2, 1, 0], 0, "M2"], K2: [[2, 0, 2, 0, 0], 0, "K2"],
+  K1: [[1, 0, 1, 0, 0], -90, "K1"], O1: [[1, -2, 1, 0, 0], 90, "O1"],
+  P1: [[1, 0, -1, 0, 0], 90, "one"], Q1: [[1, -3, 1, 1, 0], 90, "O1"],
+  "2N2": [[2, -4, 2, 2, 0], 0, "M2"], NU2: [[2, -3, 4, -1, 0], 0, "M2"],
+  MU2: [[2, -4, 4, 0, 0], 0, "M2"], LAM2: [[2, -1, 0, 1, 0], 180, "M2"],
+  L2: [[2, -1, 2, -1, 0], 180, "L2"], T2: [[2, 0, -1, 0, 1], 0, "one"],
+  R2: [[2, 0, 1, 0, -1], 180, "one"], "2SM2": [[2, 2, -2, 0, 0], 0, "-M2"],
+  S1: [[1, 0, 0, 0, 0], 0, "one"], M1: [[1, -1, 1, 0, 0], 90, "O1"],
+  J1: [[1, 1, 1, -1, 0], -90, "J1"], OO1: [[1, 2, 1, 0, 0], -90, "OO1"],
+  RHO: [[1, -3, 3, -1, 0], 90, "O1"], "2Q1": [[1, -4, 1, 2, 0], 90, "O1"],
+  MM: [[0, 1, 0, -1, 0], 0, "Mm"], MF: [[0, 2, 0, 0, 0], 0, "Mf"],
+  MSF: [[0, 2, -2, 0, 0], 0, "-M2"], SA: [[0, 0, 1, 0, 0], 0, "one"],
+  SSA: [[0, 0, 2, 0, 0], 0, "one"],
+  M4: [[4, -4, 4, 0, 0], 0, "M2^2"], M6: [[6, -6, 6, 0, 0], 0, "M2^3"],
+  M8: [[8, -8, 8, 0, 0], 0, "M2^4"], M3: [[3, -3, 3, 0, 0], 0, "M2^1.5"],
+  S4: [[4, 0, 0, 0, 0], 0, "one"], S6: [[6, 0, 0, 0, 0], 0, "one"],
+  MN4: [[4, -5, 4, 1, 0], 0, "M2^2"], MS4: [[4, -2, 2, 0, 0], 0, "M2"],
+  MK3: [[3, -2, 3, 0, 0], -90, "M2K1"], "2MK3": [[3, -4, 3, 0, 0], 90, "M2^2/K1"],
+};
+export const TIDE_NAMES = Object.keys(TIDE_CONSTITUENTS);
+// M1 is simplified: Schureman's M1 has its own node terms, which depend on
+// the perigee; here it takes O1's, with a phase fitted to NOAA's own
+// predictions. Its amplitude is a centimetre or two at most.
+// Speed of a constituent in degrees per mean solar hour.
+const ARG_SPEEDS = [15, 0.5490165, 0.0410686, 0.0046418, 0.0000020];
+export const tideSpeed = (name) => TIDE_CONSTITUENTS[name][0].reduce((s, k, j) => s + k * ARG_SPEEDS[j], 0);
+// V + u and f for every constituent at a time.
+export function tideFactors(date) {
+  const a = tideArguments(date), nod = tideNodal(a.N), n = nodeTerms(a, nod);
+  const args = [a.T, a.s, a.h, a.p, a.p1];
+  const out = {};
+  for (const [name, [k, c, type]] of Object.entries(TIDE_CONSTITUENTS)) {
+    const V = k.reduce((s, kj, j) => s + kj * args[j], c);
+    let f, u;
+    if (type === "-M2") { f = n.M2.f; u = -n.M2.u; }
+    else if (type.startsWith("M2^")) {
+      if (type === "M2^2/K1") { f = n.M2.f ** 2 * n.K1.f; u = 2 * n.M2.u - n.K1.u; }
+      else { const e = parseFloat(type.slice(3)); f = n.M2.f ** e; u = e * n.M2.u; }
+    } else if (type === "M2K1") { f = n.M2.f * n.K1.f; u = n.M2.u + n.K1.u; }
+    else ({ f, u } = n[type]);
+    out[name] = { f, Vu: mod360(V + u), speed: tideSpeed(name) };
+  }
+  return out;
+}
+// Height above mean sea level, in the units of the amplitudes, for a
+// station's constituents [[name, amplitude, phase], ...]. The node
+// factors change slowly, so a series can reuse one set: pass `ref`
+// (tideFactors at a nearby time) and the arguments are advanced from it
+// at each constituent's speed.
+export function tideHeight(cons, date, ref) {
+  const F = ref || tideFactors(date);
+  const dh = ref ? (date - ref.at) / 3600000 : 0;
+  let h = 0;
+  for (const [name, A, G] of cons) {
+    const c = F[name];
+    if (!c) continue;
+    h += c.f * A * Math.cos((c.Vu + c.speed * dh - G) * rad);
+  }
+  return h;
+}
+export function tideReference(date) {
+  const F = tideFactors(date);
+  F.at = date.getTime();
+  return F;
+}
+// High and low waters between two times (amplitudes in metres): sample every 6 minutes, then
+// refine each turning point by golden-section search to a few seconds.
+export function tideExtremes(cons, from, to) {
+  const step = 6 * 60000, out = [];
+  let ref = tideReference(new Date((from.getTime() + to.getTime()) / 2));
+  const H = (t) => tideHeight(cons, new Date(t), ref);
+  let t0 = from.getTime(), h0 = H(t0), t1 = t0 + step, h1 = H(t1);
+  for (let t2 = t1 + step; t2 <= to.getTime() + step; t2 += step) {
+    const h2 = H(t2);
+    if ((h1 > h0 && h1 >= h2) || (h1 < h0 && h1 <= h2)) {
+      const high = h1 > h0, sgn = high ? -1 : 1;
+      let a = t0, b = t2;
+      const g = (Math.sqrt(5) - 1) / 2;
+      let c = b - g * (b - a), d = a + g * (b - a), fc = sgn * H(c), fd = sgn * H(d);
+      while (b - a > 2000) {
+        if (fc < fd) { b = d; d = c; fd = fc; c = b - g * (b - a); fc = sgn * H(c); }
+        else { a = c; c = d; fc = fd; d = a + g * (b - a); fd = sgn * H(d); }
+      }
+      const t = (a + b) / 2;
+      if (t >= from.getTime() && t <= to.getTime()) out.push({ date: new Date(t), height: H(t), high });
+    }
+    t0 = t1; h0 = h1; t1 = t2; h1 = h2;
+  }
+  // A pause in the rise or fall can make a low and a high a few
+  // millimetres apart; like NOAA's tables, drop such a pair (under 2 cm).
+  for (let i = 0; i + 1 < out.length; i++) {
+    if (Math.abs(out[i].height - out[i + 1].height) < 0.02) { out.splice(i, 2); i = Math.max(-1, i - 2); }
+  }
+  return out;
+}
