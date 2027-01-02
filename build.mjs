@@ -68,6 +68,9 @@ const CHAPTERS = [
   { file: "revised-julian.html", roman: "xviii", title: "The Revised Julian Year",
     blurb: "The Orthodox reform of 1923: a leap rule of 218 days in 900 years, a year 24 seconds shorter than ours, the same dates as ours from 1600 to 2800, and the 6,300 years before its weekdays come round.",
     returns: "The Revised Julian calendar, exactly", span: "6,300 years", days: 7 * 328718 },
+  { file: "tides.html", roman: "xix", title: "The Tide",
+    blurb: "The sea’s rise and fall as a sum of three dozen waves set by the sky: the lunar day of 24 hours 50 minutes, springs and neaps every 14.77 days, and tide tables for six harbours worked out from NOAA’s constants.",
+    returns: "Spring tides", span: "14.77 days", days: 14.765294 },
 ];
 
 // The pages built, and the three the masthead names. Chapters count as
@@ -729,6 +732,35 @@ expect(`${pesachSpan.sort()[0]} ${pesachSpan.at(-1)}`, "03-26 04-25", "Passover 
   let w = 900;
   while ((w / 900 * C.REVISED_CYCLE_DAYS) % 7) w += 900;
   expect(w, 6300, "Revised Julian weekday cycle");
+}
+
+// Tides: NOAA's own high and low waters for 1-14 March 2027 at the six
+// stations, from the harmonic constants kept in tide-stations.js. Every
+// one must be matched, within 6 minutes (16 at Pensacola, whose diurnal
+// turns are flat) and 5 cm, with no extra turns found.
+{
+  const { STATIONS } = await import("./src/assets/tide-stations.js");
+  const T = JSON.parse(readFileSync("tests/noaa-tides-2027-03.json", "utf8"));
+  for (const s of STATIONS) {
+    const want = T.stations[s.id];
+    if (!want) { problems.push(`tides: no test data for ${s.name}`); continue; }
+    const first = new Date(`${want[0][0].replace(" ", "T")}Z`), last = new Date(`${want[want.length - 1][0].replace(" ", "T")}Z`);
+    const got = C.tideExtremes(s.c, new Date(first - 30 * 60000), new Date(last.getTime() + 30 * 60000));
+    const slack = s.id === "8729840" ? 16 : 6;
+    for (const [t, v, ty] of want) {
+      const w = new Date(`${t.replace(" ", "T")}Z`);
+      const g = got.filter((e) => e.high === (ty === "H")).reduce((p, q) => (Math.abs(q.date - w) < Math.abs(p.date - w) ? q : p), { date: new Date(0) });
+      const dt = Math.abs(g.date - w) / 60000;
+      if (dt > slack || Math.abs(g.height - v) > 0.05) problems.push(`tide at ${s.name} ${t} ${ty}: got ${g.date.toISOString()} ${g.height?.toFixed(3)}, want ${v}`);
+    }
+    if (got.length !== want.length) problems.push(`tides at ${s.name}: ${got.length} turns found, NOAA lists ${want.length}`);
+  }
+  // The beats, against the periods in Wikipedia's table of constituents.
+  const beat = (a, b) => 360 / Math.abs(C.tideSpeed(a) - C.tideSpeed(b)) / 24;
+  if (Math.abs(360 / C.tideSpeed("M2") - 12.4206012) > 1e-6) problems.push(`M2 period ${360 / C.tideSpeed("M2")}`);
+  if (Math.abs(beat("M2", "S2") - 14.765294442) > 1e-4) problems.push(`M2-S2 beat ${beat("M2", "S2")}`);
+  if (Math.abs(beat("K1", "O1") - 13.660830779) > 1e-4) problems.push(`K1-O1 beat ${beat("K1", "O1")}`);
+  for (const s of STATIONS) for (const [n] of s.c) if (!C.TIDE_NAMES.includes(n)) problems.push(`tides: unknown constituent ${n}`);
 }
 
 if (problems.length) {

@@ -253,3 +253,4 @@ svg.chart .band.C { opacity: 0.28; }
 svg.chart .band.D { opacity: 0.14; }
 svg.chart .band.E, svg.chart .band.F, svg.chart .band.none { opacity: 0; }
 svg.chart text.city { font-size: 11px; fill: var(--ink); paint-order: stroke; stroke: var(--paper); stroke-width: 3px; }
+svg.chart .water { fill: var(--paper-2); stroke: none; }
